@@ -428,6 +428,27 @@ input.f:focus{outline:1px solid var(--accent);border-color:var(--accent)}
 .tip .row b{margin:0;font-size:13px;font-weight:700;white-space:nowrap}
 .tip .row b .muted{font-size:11px;margin-left:4px}
 #tip{z-index:6;max-width:calc(100% - 8px)}
+.taxbox{min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;margin-top:16px;padding:16px 18px;border-radius:14px;background:var(--field);border:.8px solid var(--line);display:grid;gap:12px}
+.taxhead{display:grid;gap:10px}
+.taxhead>.lbl{color:var(--accent);text-transform:uppercase;letter-spacing:.88px;font-size:11px;font-weight:600}
+.taxother{display:grid;gap:6px;font-size:11px;letter-spacing:.88px;text-transform:uppercase;color:var(--muted)}
+.taxrows{display:grid;gap:6px;font-variant-numeric:tabular-nums}
+.taxrows div{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.taxrows span{color:var(--muted)} .taxrows b{white-space:nowrap}
+.taxrows .tot{padding-top:8px;border-top:1px solid var(--line)} .taxrows .tot span{color:inherit;font-weight:600}
+.taxscale{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.taxscale th{font-size:10.5px;letter-spacing:.88px;text-transform:uppercase;color:var(--muted);font-weight:500;text-align:right;padding:6px 4px;border-bottom:1px solid var(--line)}
+.taxscale td{text-align:right;padding:7px 4px;border-bottom:1px solid var(--line)}
+.taxscale td+td{white-space:nowrap}
+.taxscale th:first-child,.taxscale td:first-child{text-align:left}
+.taxres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.taxres .tile{background:var(--bg)}
+@media (max-width:899px){ .taxres{grid-template-columns:1fr} }
+.taxnote{margin:0;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.taxhow summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--accent);list-style:none}
+.taxhow summary::-webkit-details-marker{display:none} .taxhow summary::before{content:'＋ '} .taxhow[open] summary::before{content:'－ '}
+.taxhow ul{margin:10px 0 12px;padding-left:18px;display:grid;gap:7px;font-size:13px;line-height:1.45}
+.taxhow .taxscale{margin-bottom:10px}
 .bperf{margin:4px 0 16px;padding:14px 16px;border-radius:14px;background:var(--field);border:.8px solid var(--line);border-left:3px solid var(--tone,var(--line));display:grid;gap:8px}
 .bperf .bp-main{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .bperf .bp-main b{font-size:28px;font-weight:700;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
@@ -602,6 +623,26 @@ input.f:focus{outline:1px solid var(--accent);border-color:var(--accent)}
           <div class="tile hl" id="sPLt"><span class="lbl">Guany / pèrdua</span><span class="v" id="sPLv">–</span><span class="n" id="sPLx"></span></div>
           <div class="tile hl" id="sRt"><span class="lbl">Rentabilitat</span><span class="v" id="sR">–</span><span class="n">sobre l'invertit</span></div>
         </div>
+        <div class="taxbox" id="taxBox">
+          <div class="taxhead"><span class="lbl">Tributació si venguessis · IRPF (Catalunya)</span>
+            <label class="taxother" for="taxOther">Altres guanys de l'estalvi aquest any (€)<input class="f num" id="taxOther" type="number" step="1" min="0" inputmode="decimal" placeholder="0"></label></div>
+          <div id="taxOut"><p class="taxnote">Escriu un preu suposat per veure quant et quedaria net després d'impostos.</p></div>
+          <details class="taxhow"><summary>Com s'aplica l'impost?</summary>
+            <ul>
+              <li><b>Només pagues quan vens.</b> Mentre tinguis les accions no hi ha impost, encara que pugin.</li>
+              <li><b>El guany</b> és el preu de venda menys el que et va costar comprar-les (comissions incloses). Tot es calcula en euros.</li>
+              <li><b>Va a la «base de l'estalvi»</b> de l'IRPF, junt amb dividends, interessos i altres guanys de l'any. Es declara a la renda de l'any següent.</li>
+              <li><b>Es paga per trams.</b> Cada percentatge només s'aplica a la part del guany que cau dins d'aquell tram, no a tot el guany.</li>
+              <li><b>A Catalunya és la mateixa escala</b> que a la resta de l'Estat: la base de l'estalvi no té trams autonòmics propis.</li>
+              <li><b>Si vens només una part</b>, Hisenda entén que vens primer les accions més antigues (FIFO). Per això el cost pot ser diferent del teu preu mitjà.</li>
+              <li><b>Si hi ha pèrdua</b>, no pagues res i la pots restar d'altres guanys d'aquell any o dels 4 anys següents.</li>
+            </ul>
+            <table class="taxscale"><thead><tr><th>Tram del guany</th><th>Tipus</th></tr></thead><tbody>
+              <tr><td>Fins a 6.000 €</td><td>19 %</td></tr><tr><td>De 6.000 a 50.000 €</td><td>21 %</td></tr><tr><td>De 50.000 a 200.000 €</td><td>23 %</td></tr><tr><td>De 200.000 a 300.000 €</td><td>27 %</td></tr><tr><td>Més de 300.000 €</td><td>30 %</td></tr>
+            </tbody></table>
+            <p class="taxnote">Escala de l'estalvi de l'IRPF vigent el 2026. És una estimació orientativa: no inclou la comissió de venda ni la teva situació fiscal concreta.</p>
+          </details>
+        </div>
       </div>
     </section>
   </div>
@@ -703,6 +744,8 @@ const fmtE = new Intl.NumberFormat('ca-ES',{style:'currency',currency:'EUR',mini
 const fmtU = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2});
 const fmtS = new Intl.NumberFormat('ca-ES',{minimumFractionDigits:6,maximumFractionDigits:6});
 const fmtN = new Intl.NumberFormat('ca-ES',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtU0 = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const fmtE0 = new Intl.NumberFormat('ca-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0});
 const fmtP = new Intl.NumberFormat('ca-ES',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:'exceptZero'});
 const signE = v => (v>0?'+':'') + fmtE.format(v);
 const ts = d => Date.parse(d+'T12:00:00Z');
@@ -875,11 +918,43 @@ function renderSimShares(T){
     : extra>0 ? `${fmtS.format(extra)} accions més, comprades a ${fmtE.format(T.cur)} (preu d'ara): invertiries ${fmtE.format(T.inv+extra*T.cur)} i el preu mitjà seria ${fmtE.format((T.inv+extra*T.cur)/n)}.`
     : `${fmtS.format(-extra)} accions menys, al teu preu mitjà (${fmtE.format(T.avg)}): invertit ${fmtE.format(T.avg*n)}.`;
 }
+// ---- tax (IRPF, savings base, 2026 scale) ----
+const TAX_TRAMS=[[6000,.19],[50000,.21],[200000,.23],[300000,.27],[Infinity,.30]];
+function taxSplit(base, other){ // tax on `base` stacked on top of `other` already in the year's savings base
+  const out=[]; let lo=0;
+  for(const [hi,rt] of TAX_TRAMS){ const a=Math.max(lo,other), b=Math.min(hi,other+base); if(b>a) out.push({lo,hi,rt,amt:b-a,tax:(b-a)*rt}); lo=hi; }
+  return out; }
+// cost of selling n shares: oldest purchases first (FIFO); shares beyond yours count as bought today
+function fifoCost(n, T){ let left=n, cost=0;
+  for(const b of [...buys].sort((a,c)=>a.data<c.data?-1:1)){ if(left<=0) break; const sh=shares(b), take=Math.min(sh,left); cost+= sh? b.valor*take/sh : 0; left-=take; }
+  if(left>1e-9) cost+=left*T.cur; return cost; }
+function renderTax(T, on){
+  const out=$('taxOut');
+  if(!on){ out.innerHTML=`<p class="taxnote">Escriu un preu suposat per veure quant et quedaria net després d'impostos.</p>`; return; }
+  const n=simShares(T), sale=n*simEur, cost=fifoCost(n,T), gain=sale-cost, other=Math.max(0,parseFloat($('taxOther').value)||0);
+  const rows = gain>0 ? taxSplit(gain,other) : [], tax=rows.reduce((a,r)=>a+r.tax,0), net=gain-tax, eff=gain>0? tax/gain : 0;
+  const tram=t=> t.hi===Infinity ? `Més de ${fmtE0.format(t.lo)}` : `${fmtE0.format(t.lo)} – ${fmtE0.format(t.hi)}`;
+  out.innerHTML=`
+    <div class="taxrows">
+      <div><span>Venda (${fmtS.format(n)} accions a ${fmtE.format(simEur)})</span><b>${fmtE.format(sale)}</b></div>
+      <div><span>Cost de compra${n<T.sh-1e-9?' (FIFO)':''}</span><b>− ${fmtE.format(cost)}</b></div>
+      <div class="tot"><span>Guany patrimonial</span><b class="${cls(gain)}">${signE(gain)}</b></div>
+    </div>
+    ${gain>0 ? `<table class="taxscale tcalc"><thead><tr><th>Tram</th><th>Part del guany</th><th>Tipus</th><th>Impost</th></tr></thead><tbody>
+      ${rows.map(r=>`<tr><td>${tram(r)}</td><td>${fmtE.format(r.amt)}</td><td>${Math.round(r.rt*100)} %</td><td>${fmtE.format(r.tax)}</td></tr>`).join('')}
+      </tbody></table>
+      ${other>0?`<p class="taxnote">Com que ja tens ${fmtE.format(other)} d'altres guanys aquest any, aquest guany comença a tributar a partir d'aquí.</p>`:''}` : ''}
+    <div class="taxres">
+      <div class="tile"><span class="lbl">Impost IRPF</span><span class="v">${fmtE.format(tax)}</span><span class="n">${gain>0? 'tipus efectiu '+fmtP.format(eff).replace('+','') : 'no pagues res'}</span></div>
+      <div class="tile hl" style="--tone:${net>0?'var(--good)':net<0?'var(--bad)':'var(--line)'}"><span class="lbl">Guany net</span><span class="v ${cls(net)}">${signE(net)}</span><span class="n">${fmtE.format(sale-tax)} a la butxaca</span></div>
+    </div>
+    ${gain<=0?`<p class="taxnote">Amb aquest preu hi hauria pèrdua: no pagues impost i la pots compensar amb altres guanys (aquest any o els 4 següents).</p>`:''}`;
+}
 function renderSim(T){
   renderSimShares(T);
   const raw = parseFloat($('simVal').value);
   simEur = raw>0 ? (simCur==='EUR'? raw : raw/T.curO.fx) : null;
-  const on = simEur!=null && simShares(T)>0;
+  const on = simEur!=null && simShares(T)>0; renderTax(T,on);
   $('simRes').classList.toggle('off',!on); $('lgSim').hidden = !on;
   if(!on){ ['sV','sD','sPLv','sR'].forEach(i=>{ $(i).textContent='–'; $(i)._v=undefined; }); $('sVx').textContent=T.sh?'escriu un preu':'afegeix una compra'; $('sDx').textContent=''; $('sPLx').textContent='';
     ['sPLt','sRt'].forEach(i=>$(i).style.setProperty('--tone','var(--line)')); $('sPLv').className='v'; $('sR').className='v'; return; }
@@ -1011,7 +1086,7 @@ function externalTip(ctx){
     // every purchase made that day, not only the bubble under the finger
     const day=it.raw.b.data, cur=totals().cur, all=(ctx.chart.data.datasets[0].data||[]).filter(p=>p&&p.b&&p.b.data===day);
     const one=p=>{ const b=p.b, n=shares(b), now=n*cur;
-      return `<div class="row"><span>Invertit</span><b>${fmtE.format(b.valor)}</b></div><div class="row"><span>Preu</span><b>${fmtE.format(b.preu)} <span class="muted" style="font-weight:500">≈ ${fmtU.format(b.preu*p.fx)}</span></b></div><div class="row"><span>Accions</span><b>${fmtS.format(n)}</b></div><div class="row"><span>Ara val</span><b class="${cls(now-b.valor)}">${fmtE.format(now)} (${signE(now-b.valor)})</b></div>`; };
+      return `<div class="row"><span>Invertit</span><b>${fmtE.format(b.valor)}</b></div><div class="row"><span>Preu</span><b>${fmtE.format(b.preu)} <span class="muted" style="font-weight:500">≈ ${fmtU.format(b.preu*p.fx)}</span></b></div><div class="row"><span>Accions</span><b>${fmtS.format(n)}</b></div>${(bu=>bu?`<div class="row"><span>BTC</span><b>${fmtU0.format(bu)}</b></div>`:'')(btcUsdOn(b.data))}<div class="row"><span>Ara val</span><b class="${cls(now-b.valor)}">${fmtE.format(now)} (${signE(now-b.valor)})</b></div>`; };
     if(all.length<2){ html=`<b>Compra · ${fd(day)}</b>`+one(all[0]||it.raw); }
     else { const inv=all.reduce((a,p)=>a+ +p.b.valor,0), n=all.reduce((a,p)=>a+shares(p.b),0), now=n*cur;
       html=`<b>${all.length} compres · ${fd(day)}</b>`+all.map((p,i)=>`<div class="sep"></div><span class="tsub">Compra ${i+1}</span>`+one(p)).join('')+
@@ -1044,7 +1119,7 @@ function drawChart(T, asc, maxV){
     bub=asc.filter(b=>b.data===day).map(b=>{ const pr=+b.preu; let x=(open+close)/2, bd=Infinity;
       for(const p of line){ const d=Math.abs(p.y-pr); if(d<bd){ bd=d; x=p.x; } }
       return {x,y:pr,r:(desk?6:5)+(desk?13:11)*Math.sqrt(b.valor/maxV),b,fx:fxOn(T.s,b.data),intra:true}; });
-    vis=line.map(p=>p.y).concat(bub.map(p=>p.y)); if(pcEur) vis.push(pcEur); if(simEur!=null) vis.push(simEur); if(!vis.length) vis.push(T.cur);
+    vis=line.map(p=>p.y).concat(bub.map(p=>p.y)); if(simEur!=null) vis.push(simEur); if(!vis.length) vis.push(T.cur);
     xTick=v=>hhmm(v);
     const nt=$('dayNote'); nt.hidden = line.length>2;
     nt.textContent = !fhKey ? "Per veure el dia en directe, afegeix la clau de Finnhub a Configuració." :
@@ -1062,7 +1137,7 @@ function drawChart(T, asc, maxV){
     // each purchase sits on the line: on that day's point (the last trading day if it fell on a closed day); the card still shows the real purchase price
     bub=asc.map(b=>{ let pt=null; for(const p of line){ if(p.d<=b.data) pt=p; else break; } if(!pt) pt=line[0];
       return {x:pt.x,y:pt.y,r:(desk?6:5)+(desk?13:11)*Math.sqrt(b.valor/maxV),b,fx:fxOn(T.s,b.data)}; }).sort((a,c)=>c.r-a.r);
-    vis=line.filter(p=>p.x>=minX).map(p=>p.y).concat(bub.filter(p=>p.x>=minX).map(p=>p.y)); if(T.avg) vis.push(T.avg); if(simEur!=null) vis.push(simEur);
+    vis=line.filter(p=>p.x>=minX).map(p=>p.y).concat(bub.filter(p=>p.x>=minX).map(p=>p.y)); if(T.avg && !(range && range<=7)) vis.push(T.avg); if(simEur!=null) vis.push(simEur);
     xTick=v=>{const d=new Date(v);return `${d.getUTCDate()}/${d.getUTCMonth()+1}`;};
     minX = minX - DAY*.5;
   }
@@ -1147,6 +1222,11 @@ async function loadBtcHist(force){
     if(rows.length>20){ btcHist=rows; try{ localStorage.setItem('btcHist',JSON.stringify({t:Date.now(),rows})); }catch(e){} }
   }catch(e){}
 }
+// BTC in USD on a given day (daily close, EUR history × that day's EUR/USD); today uses the live price when the history hasn't got it yet
+function btcUsdOn(d){ const r=btcRows(); if(!r||!r.length) return null; let v=null;
+  if(btcLive && btcLive.eur>0 && d>r[r.length-1][0]) v=btcLive.eur; else for(const [k,e] of r){ if(k<=d) v=e; else break; }
+  if(v==null) return null; let fx=null; try{ fx=fxOn(series(),d); }catch(e){} return fx? v*fx : null; }
+function btcUsdNow(){ const r=btcRows(); const e = btcLive&&btcLive.eur>0 ? btcLive.eur : (r&&r.length? r[r.length-1][1] : null); const T=totals(); return e&&T.curO? e*T.curO.fx : null; }
 function saneBtc(v){ const r=btcRows(); const last=r[r.length-1][1]; return v>last*0.6 && v<last*1.6; }
 async function refreshBtcLive(){
   if(fhKey){ try{ const r=await fetch('https://finnhub.io/api/v1/quote?'+new URLSearchParams({symbol:'BINANCE:BTCEUR',token:fhKey,_:Date.now()}), {cache:'no-store', signal:AbortSignal.timeout(12000)});
@@ -1296,7 +1376,7 @@ function perfBuy(b){
   const el=$('bPerf'); if(!b){ el.hidden=true; el.innerHTML=''; return; }
   const T=totals(), n=shares(b), now=n*T.cur, pl=now-b.valor, r=b.valor? pl/b.valor : 0, dp=T.cur/b.preu-1;
   const days=Math.max(0,Math.round((Date.parse(today())-Date.parse(b.data))/DAY));
-  const tone=pl>0?'var(--good)':pl<0?'var(--bad)':'var(--line)';
+  const tone=pl>0?'var(--good)':pl<0?'var(--bad)':'var(--line)', bu=btcUsdOn(b.data), bn=btcUsdNow();
   el.style.setProperty('--tone',tone);
   el.innerHTML=`<span class="lbl">Rendiment d'aquesta compra</span>
     <div class="bp-main"><b class="${cls(pl)}">${signE(pl)}</b><span class="bp-pct ${cls(pl)}">${fmtP.format(r)}</span></div>
@@ -1305,6 +1385,8 @@ function perfBuy(b){
       <div><span class="lbl">Invertit</span><b>${fmtE.format(b.valor)}</b><small>comissió inclosa</small></div>
       <div><span class="lbl">Preu ara</span><b>${fmtE.format(T.cur)}</b><small class="${cls(dp)}">${fmtP.format(dp)} vs ${fmtE.format(b.preu)}</small></div>
       <div><span class="lbl">Temps</span><b>${days} ${days===1?'dia':'dies'}</b><small>des del ${fd(b.data)}</small></div>
+      ${bu? `<div><span class="lbl">BTC aquell dia</span><b>${fmtU0.format(bu)}</b><small>tancament del ${fds(b.data)}</small></div>
+      <div><span class="lbl">BTC ara</span><b>${bn? fmtU0.format(bn) : '–'}</b><small class="${bn?cls(bn/bu-1):''}">${bn? fmtP.format(bn/bu-1)+' des d\'aleshores' : ''}</small></div>` : ''}
     </div>`;
   el.hidden=false;
 }
@@ -1369,6 +1451,7 @@ $('logoutBtn').addEventListener('click', async ()=>{
 
 // ---------- simulator ----------
 let simT; $('simVal').addEventListener('input',()=>{ clearTimeout(simT); simT=setTimeout(render,120); });
+$('taxOther').addEventListener('input',()=>{ clearTimeout(simT); simT=setTimeout(render,120); });
 document.querySelectorAll('#curSeg button').forEach(b=>b.addEventListener('click',()=>{
   if(b.dataset.c===simCur) return; const fx=totals().curO.fx, raw=parseFloat($('simVal').value);
   if(raw>0) $('simVal').value=(b.dataset.c==='USD'? raw*fx : raw/fx).toFixed(2);
