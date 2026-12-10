@@ -717,6 +717,7 @@ input.f:focus{outline:1px solid var(--accent);border-color:var(--accent)}
   <span class="grab"></span>
   <div class="sheethead"><h3 id="setTitle">Configuració</h3><button class="btn ghost" type="button" data-close style="min-height:40px">Tanca</button></div>
   <label class="f" for="fhKey">Clau d'API de Finnhub (preu en directe)<input class="f" id="fhKey" type="text" autocomplete="off" spellcheck="false" placeholder="La teva clau de Finnhub"></label>
+      <label class="f" for="tdKey">Clau d'API de Twelve Data (gràfiques cada 5 minuts)<input class="f" id="tdKey" type="text" autocomplete="off" spellcheck="false" placeholder="La teva clau de Twelve Data"></label>
   <p class="muted" style="margin:-4px 0 0;font-size:12px">Gratuïta a <a href="https://finnhub.io/register" style="color:inherit">finnhub.io</a>. Dona l'últim preu d'ASST mentre el mercat és obert.</p>
   <label class="f" for="avKey">Clau d'API d'Alpha Vantage (tancaments diaris)<input class="f" id="avKey" type="text" autocomplete="off" spellcheck="false" placeholder="La teva clau"></label>
   <p class="muted" style="margin:-4px 0 0;font-size:12px">Es guarda al teu compte (només la veus tu). La pots demanar gratis a <a href="https://www.alphavantage.co/support/#api-key" style="color:inherit">alphavantage.co</a>.</p>
@@ -770,7 +771,7 @@ function flash(ids){ ids.forEach(i=>{ const el=$(i); if(!el) return; const c=el.
 
 const CFG = window.CARTERA_CONFIG || {};
 let sb = null, user = null;
-let buys = [], prices = [], avKey = '', fhKey = '', live = null, liveFx = null, liveT = null;
+let buys = [], prices = [], avKey = '', fhKey = '', tdKey = '', live = null, liveFx = null, liveT = null;
 let range = 90, chart = null, chartMode = 'first', listSig = '', simCur = 'EUR', simEur = null, editing = null, shTouched = false;
 
 // ---------- segmented thumbs ----------
@@ -834,11 +835,43 @@ function series(){
 function loadTicks(day){ try{ return JSON.parse(localStorage.getItem('ticks-'+day)||'[]'); }catch(e){ return []; } }
 function saveTick(day, p){ try{ const a=loadTicks(day); if(!a.length || a[a.length-1].t!==p.t){ a.push(p); a.sort((x,y)=>x.t-y.t); }
     localStorage.setItem('ticks-'+day, JSON.stringify(a.slice(-800)));
-    Object.keys(localStorage).filter(k=>k.startsWith('ticks-') && k<'ticks-'+day).sort().slice(0,-3).forEach(k=>localStorage.removeItem(k)); }catch(e){} }
+    Object.keys(localStorage).filter(k=>k.startsWith('ticks-') && k<'ticks-'+day).sort().slice(0,-7).forEach(k=>localStorage.removeItem(k)); }catch(e){} }
 function nyTime(day,h,m){ const [y,mo,d]=day.split('-').map(Number); const g=Date.UTC(y,mo-1,d,h+5,m);
   const hNY=+new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'2-digit',hourCycle:'h23'}).format(new Date(g)); return g-(hNY-h)*3600e3; }
 // New York calendar day of a timestamp (the trading day)
 const nyDay = ms => new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ms));
+// ---------- intraday 5-minute bars (Twelve Data, free key) + the app's own ticks ----------
+const B5=5*60e3;
+function loadBars(){ try{ const c=JSON.parse(localStorage.getItem('bars5')||'null'); if(c && c.rows) return c; }catch(e){} return {t:0,rows:[]}; }
+function marketOpen(){ const d=nyDay(Date.now()), wd=new Date(d+'T12:00:00Z').getUTCDay(); if(wd===0||wd===6) return false; const n=Date.now(); return n>=nyTime(d,9,25) && n<=nyTime(d,16,10); }
+let barsBusy=false;
+async function refreshBars(force){
+  if(!tdKey || barsBusy) return false; const c=loadBars();
+  // during the session every 5 minutes (≈80 calls a day, the free plan allows 800); outside it, a few times a day
+  if(!force && Date.now()-c.t < (marketOpen()? 5*60e3 : 3*3600e3)) return false;
+  barsBusy=true;
+  try{ const r=await fetch('https://api.twelvedata.com/time_series?'+new URLSearchParams({symbol:'ASST',interval:'5min',outputsize:'500',timezone:'UTC',order:'ASC',apikey:tdKey}), {cache:'no-store', signal:AbortSignal.timeout(15000)});
+    const j=await r.json();
+    if(j && Array.isArray(j.values)){ const rows=j.values.map(v=>[Date.parse(v.datetime.replace(' ','T')+'Z'),+v.open,+v.high,+v.low,+v.close]).filter(x=>x[0]>0 && x[4]>0).sort((a,b)=>a[0]-b[0]);
+      if(rows.length){ try{ localStorage.setItem('bars5',JSON.stringify({t:Date.now(),rows})); }catch(e){} return true; } }
+    else if(j && j.code===401) toast('La clau de Twelve Data no és vàlida. Revisa-la a Configuració.');
+  }catch(e){} finally{ barsBusy=false; }
+  return false;
+}
+// 5-minute bars (USD) of one session: Twelve Data where it has them, the app's ticks for the rest
+function sessionBars(day){
+  const open=nyTime(day,9,30), close=nyTime(day,16,0), m=new Map();
+  for(const r of loadBars().rows){ if(r[0]<open || r[0]>=close) continue; m.set(Math.floor((r[0]-open)/B5),{o:r[1],h:r[2],l:r[3],c:r[4],last:r[0]+B5}); }
+  for(const p of loadTicks(day)){ if(p.t<open || p.t>close+5*60e3 || !(p.usd>0)) continue;
+    const k=Math.min(77,Math.floor((p.t-open)/B5)), g=m.get(k);
+    if(!g) m.set(k,{o:p.usd,h:p.usd,l:p.usd,c:p.usd,last:p.t,tick:true});
+    else if(g.tick){ g.h=Math.max(g.h,p.usd); g.l=Math.min(g.l,p.usd); if(p.t>=g.last){ g.c=p.usd; g.last=p.t; } } }
+  return [...m.entries()].sort((a,b)=>a[0]-b[0]).map(([k,g])=>({k,t:Math.min(open+(k+1)*B5, g.tick? Math.max(g.last,open+k*B5+60e3) : open+(k+1)*B5),o:g.o,h:g.h,l:g.l,c:g.c}));
+}
+// group 5-minute bars into bigger ones (30 min for the week)
+function groupBars(bars, n, open){ const m=new Map();
+  for(const b of bars){ const k=Math.floor(b.k/n), g=m.get(k); if(!g) m.set(k,{k,t:b.t,o:b.o,h:b.h,l:b.l,c:b.c}); else { g.h=Math.max(g.h,b.h); g.l=Math.min(g.l,b.l); g.c=b.c; g.t=b.t; } }
+  return [...m.values()]; }
 const hhmm = ms => new Intl.DateTimeFormat('ca-ES',{hour:'2-digit',minute:'2-digit'}).format(new Date(ms));
 function priceLabel(T){
   const o=T.curO;
@@ -1004,7 +1037,7 @@ const crosshair = { id:'crosshair', afterDraw(c){ const a=c.tooltip&&c.tooltip.g
     ctx.beginPath(); ctx.moveTo(x,top); ctx.lineTo(x,bottom); ctx.moveTo(left,y); ctx.lineTo(right,y); ctx.stroke(); ctx.globalAlpha=1; ctx.setLineDash([]);
     if(raw.y!=null) tagAt(ctx, right+2, y, fmtN.format(raw.y), ink, surf, c.width-right-2);
   }
-  const lbl = raw.intra ? hhmm(raw.t) : (raw.d ? fd(raw.d) : '');
+  const lbl = raw.intra ? hhmm(raw.t) : raw.bar ? fds(raw.d)+' · '+hhmm(raw.t) : (raw.d ? fd(raw.d) : '');
   if(lbl){ ctx.font='600 11px "IBM Plex Sans", system-ui, sans-serif'; const w=ctx.measureText(lbl).width+12, h=18; let bx=Math.max(left, Math.min(right-w, x-w/2));
     ctx.fillStyle=cssv('--pop'); ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(bx, bottom+3, w, h, 4); else ctx.rect(bx,bottom+3,w,h); ctx.fill();
     ctx.strokeStyle=cssv('--line'); ctx.lineWidth=.8; ctx.stroke(); ctx.fillStyle=ink; ctx.textBaseline='middle'; ctx.textAlign='left'; ctx.fillText(lbl, bx+6, bottom+3+h/2+.5); }
@@ -1077,7 +1110,7 @@ function externalTip(ctx){
   if(!t || t.opacity===0){ el.style.opacity=0; if(headDef) paintHead(headDef); return; }
   const dps=t.dataPoints||[]; const lineIt=dps.find(d=>d.datasetIndex===1), bubIt=dps.find(d=>d.datasetIndex===0);
   // the header follows the vertical line
-  if(lineIt){ const r=lineIt.raw; paintHead({eur:r.y, usd:r.usd, est:r.est, scrub:true, when: r.intra ? (r.open?'Obertura · ':'')+hhmm(r.t) : fd(r.d)+(r.live?' · '+hhmm(r.t):'')}); }
+  if(lineIt){ const r=lineIt.raw; paintHead({eur:r.y, usd:r.usd, est:r.est, scrub:true, when: r.intra ? (r.open?'Obertura · ':'')+hhmm(r.t) : r.bar ? fd(r.d)+' · '+hhmm(r.t) : fd(r.d)+(r.live?' · '+hhmm(r.t):'')}); }
   // the purchase card only when the line is on a purchase day
   if(!bubIt){ el.style.opacity=0; return; }
   const it=bubIt;
@@ -1091,7 +1124,7 @@ function externalTip(ctx){
     else { const inv=all.reduce((a,p)=>a+ +p.b.valor,0), n=all.reduce((a,p)=>a+shares(p.b),0), now=n*cur;
       html=`<b>${all.length} compres · ${fd(day)}</b>`+all.map((p,i)=>`<div class="sep"></div><span class="tsub">Compra ${i+1}</span>`+one(p)).join('')+
         `<div class="sep"></div><span class="tsub">Total del dia</span><div class="row"><span>Invertit</span><b>${fmtE.format(inv)}</b></div><div class="row"><span>Preu mitjà</span><b>${fmtE.format(inv/n)} <span class="muted" style="font-weight:500">≈ ${fmtU.format(inv/n*all[0].fx)}</span></b></div><div class="row"><span>Accions</span><b>${fmtS.format(n)}</b></div><div class="row"><span>Ara val</span><b class="${cls(now-inv)}">${fmtE.format(now)} (${signE(now-inv)})</b></div>`; }
-  } else { const r=it.raw; html=`<b>${r.intra ? (r.open?'Obertura · ':'')+hhmm(r.t) : fd(r.d)+(r.live?' · '+hhmm(r.t):'')}</b><span class="num">${r.intra?'Preu':(r.live?'Últim preu':'Tancament')}: ${fmtE.format(r.y)}</span><span class="num">En dòlars: ${r.est?'≈ ':''}${fmtU.format(r.usd)}</span>`; }
+  } else { const r=it.raw; html=`<b>${r.intra ? (r.open?'Obertura · ':'')+hhmm(r.t) : r.bar ? fd(r.d)+' · '+hhmm(r.t) : fd(r.d)+(r.live?' · '+hhmm(r.t):'')}</b><span class="num">${(r.intra||r.bar)?'Preu':(r.live?'Últim preu':'Tancament')}: ${fmtE.format(r.y)}</span><span class="num">En dòlars: ${r.est?'≈ ':''}${fmtU.format(r.usd)}</span>`; }
   el.innerHTML=html; el.style.opacity=1;
   const box=$('chartbox'), w=el.offsetWidth, h=el.offsetHeight;
   const bx=it.element.x, by=it.element.y, br=(it.element.options&&it.element.options.radius)||10;
@@ -1105,14 +1138,16 @@ function drawChart(T, asc, maxV){
   const animMode = reduced() ? 'none' : chartMode; chartMode = 'none';
   const ink=cssv('--ink'), grid=cssv('--grid'), muted=cssv('--tick'), acc=cssv('--accent'), surf=cssv('--surface'), buyC=cssv('--buy'), ch2=cssv('--chart2');
   const desk=isDesk(), dayMode = range===1;
-  let line, lastX, minX, maxX, bub, vis, pcEur=null, xTick;
+  let line, lastX, minX, maxX, bub, vis, pcEur=null, xTick, xIdx=null;
   if(dayMode){
     // 1D: today's session (or the last one) from the prices the app has collected, plus the open and the previous close
     const day = live ? live.day : T.curD, fx = live ? live.fx : T.curO.fx;
     const open = nyTime(day,9,30), close = nyTime(day,16,0);
-    const ticks = loadTicks(day).filter(p=>p.t>=open-60e3 && p.t<=close+10*60e3);
-    line = ticks.map(p=>({x:p.t,y:p.eur,usd:p.usd,t:p.t,d:day,intra:true}));
-    if(live && live.day===day && live.o>0 && !line.some(p=>p.x<=open+60e3)) line.unshift({x:open,y:live.o/fx,usd:live.o,t:open,d:day,intra:true,open:true});
+    // one point every 5 minutes (each bar's close), plus the opening price at 9:30
+    const bars = sessionBars(day);
+    line = bars.map(b=>({x:b.t,y:b.c/fx,usd:b.c,o:b.o/fx,h:b.h/fx,l:b.l/fx,t:b.t,d:day,intra:true}));
+    const o0 = bars.length && bars[0].k===0 ? bars[0].o : (live && live.day===day && live.o>0 ? live.o : null);
+    if(o0) line.unshift({x:open,y:o0/fx,usd:o0,t:open,d:day,intra:true,open:true});
     if(live && live.pc>0) pcEur = live.pc/fx;
     minX=open; maxX=close; lastX=close;
     // purchases made on this session's day: no time is stored, so each one sits where the line touched its price (closest tick)
@@ -1122,8 +1157,8 @@ function drawChart(T, asc, maxV){
     vis=line.map(p=>p.y).concat(bub.map(p=>p.y)); if(simEur!=null) vis.push(simEur); if(!vis.length) vis.push(T.cur);
     xTick=v=>hhmm(v);
     const nt=$('dayNote'); nt.hidden = line.length>2;
-    nt.textContent = !fhKey ? "Per veure el dia en directe, afegeix la clau de Finnhub a Configuració." :
-      line.length ? `La línia es construeix amb els preus que l'app rep mentre és oberta (cada minut).` : "Encara no hi ha preus d'aquesta sessió.";
+    nt.textContent = !tdKey ? "Per tenir un punt cada 5 minuts encara que no tinguis l'app oberta, afegeix la clau de Twelve Data a Configuració." :
+      line.length ? `Un punt cada 5 minuts.` : "Encara no hi ha preus d'aquesta sessió.";
   } else {
     $('dayNote').hidden = true;
     line=T.s.map(([d,v])=>({x:ts(d),y:v.eur,usd:v.usd,est:v.est,d,live:!!v.live,t:v.t}));
@@ -1131,15 +1166,33 @@ function drawChart(T, asc, maxV){
       asc.forEach(b=>{ if(have.has(b.data)) return; const a=add.get(b.data)||{v:0,n:0}; const n=shares(b); a.v+=n*b.preu; a.n+=n; add.set(b.data,a); });
       add.forEach((a,d)=>{ const fx=fxOn(T.s,d), y=a.v/a.n; line.push({x:ts(d),y,usd:y*fx,est:true,d,fromBuy:true}); });
       if(add.size) line.sort((a,b)=>a.x-b.x); }
-    lastX=line[line.length-1].x; const firstX=line[0].x; minX=range? Math.max(firstX,lastX-range*DAY) : firstX;
-    { const span=lastX-minX, chartPx=Math.max(200, ($('chartbox').clientWidth||340)-60), maxR=(desk?19:16)+4;
-      maxX = lastX + Math.max(DAY*1.5, span*maxR/chartPx); }
-    // each purchase sits on the line: on that day's point (the last trading day if it fell on a closed day); the card still shows the real purchase price
-    bub=asc.map(b=>{ let pt=null; for(const p of line){ if(p.d<=b.data) pt=p; else break; } if(!pt) pt=line[0];
-      return {x:pt.x,y:pt.y,r:(desk?6:5)+(desk?13:11)*Math.sqrt(b.valor/maxV),b,fx:fxOn(T.s,b.data)}; }).sort((a,c)=>c.r-a.r);
+    // 1S: the last 5 sessions in 30-minute bars (daily close where there are no bars)
+    if(range===7){ const days=line.slice(-5).map(p=>p.d), wk=[];
+      for(const d of days){ const fx=fxOn(T.s,d), open=nyTime(d,9,30), bars=groupBars(sessionBars(d),6,open), dp=line.find(p=>p.d===d);
+        if(bars.length>=2) bars.forEach(b=>wk.push({y:b.c/fx,usd:b.c,o:b.o/fx,h:b.h/fx,l:b.l/fx,t:b.t,d,bar:true,est:dp&&dp.est}));
+        else if(dp) wk.push(dp); }
+      // the newest bar of today follows the live price
+      if(live && wk.length && wk[wk.length-1].d===live.day && wk[wk.length-1].bar){ const w=wk[wk.length-1]; w.y=live.eur; w.usd=live.usd; w.h=Math.max(w.h,live.eur); w.l=Math.min(w.l,live.eur); }
+      line=wk; }
+    // x = position of the point, not the calendar: weekends and holidays leave no gap
+    line.forEach((p,i)=>p.x=i);
+    const lastD=line[line.length-1].d, cut = range && range!==7 ? new Date(ts(lastD)-range*DAY).toISOString().slice(0,10) : null;
+    lastX=line.length-1; minX = cut ? Math.max(0, line.findIndex(p=>p.d>=cut)) : 0;
+    { const span=Math.max(1,lastX-minX), chartPx=Math.max(200, ($('chartbox').clientWidth||340)-60), maxR=(desk?19:16)+4;
+      maxX = lastX + Math.max(range===7?1:0.8, span*maxR/chartPx); }
+    // each purchase sits on the line: on that day's point (the last trading day if it fell on a closed day); in 1S, on the bar of that day closest to the purchase price
+    bub=asc.map(b=>{ let pt=null;
+      if(range===7){ const ds=line.filter(p=>p.d===b.data && p.bar); if(ds.length){ let bd=Infinity; for(const p of ds){ const dd=Math.abs(p.y-b.preu); if(dd<bd){ bd=dd; pt=p; } } } }
+      if(!pt) for(const p of line){ if(p.d<=b.data) pt=p; else break; }
+      if(!pt) return null;
+      return {x:pt.x,y:pt.y,r:(desk?6:5)+(desk?13:11)*Math.sqrt(b.valor/maxV),b,fx:fxOn(T.s,b.data),intra:!!pt.bar}; }).filter(Boolean).sort((a,c)=>c.r-a.r);
+    if(range===7) bub=bub.filter(p=>line.some(q=>q.d===p.b.data));
     vis=line.filter(p=>p.x>=minX).map(p=>p.y).concat(bub.filter(p=>p.x>=minX).map(p=>p.y)); if(T.avg && !(range && range<=7)) vis.push(T.avg); if(simEur!=null) vis.push(simEur);
-    xTick=v=>{const d=new Date(v);return `${d.getUTCDate()}/${d.getUTCMonth()+1}`;};
-    minX = minX - DAY*.5;
+    // ticks: the start of each day in 1S, evenly spaced days otherwise
+    const n=line.length-minX, want=desk?8:4, step=Math.max(1,Math.ceil(n/want));
+    xIdx = range===7 ? line.filter((p,i)=>i>=minX && (i===0 || line[i-1].d!==p.d)).map(p=>p.x) : line.filter((p,i)=>i>=minX && (i-minX)%step===0).map(p=>p.x);
+    xTick=v=>{ const p=line[Math.round(v)]; if(!p) return ''; const [,mm,dd]=p.d.split('-'); return `${+dd}/${+mm}`; };
+    minX = minX - 0.6;
   }
   $('lgAvg').hidden = dayMode; $('lgBuy').hidden = dayMode && !bub.length; $('lgPc').hidden = !(dayMode && pcEur);
   // ---- candles ----
@@ -1147,12 +1200,14 @@ function drawChart(T, asc, maxV){
   if(chartStyle==='velas'){
     if(dayMode){
       if(line.length>=2){ const B=15*60e3, o0=line[0].x; const m=new Map();
-        for(const p of line){ const k=Math.floor((p.x-o0)/B); const g=m.get(k); if(!g) m.set(k,{x:o0+k*B+B/2,o:p.y,h:p.y,l:p.y,c:p.y}); else { g.h=Math.max(g.h,p.y); g.l=Math.min(g.l,p.y); g.c=p.y; } }
+        for(const p of line){ if(p.open) continue; const k=Math.floor((p.x-1-o0)/B), o=p.o??p.y, h=p.h??p.y, l=p.l??p.y, g=m.get(k);
+          if(!g) m.set(k,{x:o0+k*B+B/2,o,h,l,c:p.y}); else { g.h=Math.max(g.h,h); g.l=Math.min(g.l,l); g.c=p.y; } }
         candles=[...m.values()]; }
     } else {
       const om=ohlcMap(); let prev=null;
       for(const p of line){ const v=T.s.find(s=>s[0]===p.d); const fx=v? v[1].fx : T.curO.fx; let k;
-        if(p.live && live && live.o>0 && live.h>0){ k={o:live.o/fx, h:Math.max(live.h/fx,p.y), l:Math.min(live.l/fx,p.y), c:p.y}; }
+        if(p.bar){ k={o:p.o, h:Math.max(p.h,p.y), l:Math.min(p.l,p.y), c:p.y}; }
+        else if(p.live && live && live.o>0 && live.h>0){ k={o:live.o/fx, h:Math.max(live.h/fx,p.y), l:Math.min(live.l/fx,p.y), c:p.y}; }
         else if(om[p.d]){ const r=om[p.d]; k={o:r[0]/fx, h:Math.max(r[1]/fx,p.y), l:Math.min(r[2]/fx,p.y), c:p.y}; }
         else { const o = prev!=null ? prev : p.y; k={o, h:Math.max(o,p.y), l:Math.min(o,p.y), c:p.y}; }
         k.x=p.x; candles.push(k); prev=p.y; }
@@ -1160,7 +1215,7 @@ function drawChart(T, asc, maxV){
     candles.filter(k=>k.x>=minX).forEach(k=>{ vis.push(k.h, k.l); });
   }
   { // header: base of the change = previous close (1D) or first point of the period
-    const bp = dayMode ? (pcEur ? {eur:pcEur} : (line[0] ? {eur:line[0].y} : null)) : (line.find(p=>p.x>=minX+DAY*.5) || line[0]);
+    const bp = dayMode ? (pcEur ? {eur:pcEur} : (line[0] ? {eur:line[0].y} : null)) : (line.find(p=>p.x>=minX+0.6) || line[0]);
     headBase = bp ? {eur: bp.eur!=null ? bp.eur : bp.y, lbl: RANGE_LBL[range]} : null;
     const PL=priceLabel(T);
     headDef = {eur:T.cur, usd:T.curO.usd, est:T.curO.est, fresh:PL.fresh, when: PL.long};
@@ -1180,7 +1235,7 @@ function drawChart(T, asc, maxV){
       pointRadius:(c)=> !velas && dayMode && line.length<=2 ? 4 : 0, pointBackgroundColor:lc2, pointHoverRadius:0, order:2,
       fill: velas ? false : 'origin',
       backgroundColor:(c)=>{const {ctx,chartArea}=c.chart; if(!chartArea) return 'transparent'; const g=ctx.createLinearGradient(0,chartArea.top,0,chartArea.bottom); g.addColorStop(0,lc2+'26'); g.addColorStop(.6,lc2+'0A'); g.addColorStop(1,lc2+'00'); return g;}},
-    {type:'line',label:'Mitjà',data: dayMode ? (pcEur?[{x:minX,y:pcEur},{x:maxX,y:pcEur}]:[]) : (T.avg?[{x:minX,y:T.avg},{x:lastX+DAY,y:T.avg}]:[]),borderColor:ink+'CC',borderWidth:1.5,borderDash:[2,3],pointRadius:0,pointHoverRadius:0,order:1},
+    {type:'line',label:'Mitjà',data: dayMode ? (pcEur?[{x:minX,y:pcEur},{x:maxX,y:pcEur}]:[]) : (T.avg?[{x:minX,y:T.avg},{x:maxX,y:T.avg}]:[]),borderColor:ink+'CC',borderWidth:1.5,borderDash:[2,3],pointRadius:0,pointHoverRadius:0,order:1},
     {type:'line',label:'Suposat',data:simEur!=null?[{x:minX,y:simEur},{x:maxX,y:simEur}]:[],borderColor:ch2,borderWidth:2,borderDash:[6,4],pointRadius:0,pointHoverRadius:0,order:1}
   ]};
   const options={responsive:true,maintainAspectRatio:false,
@@ -1190,7 +1245,8 @@ function drawChart(T, asc, maxV){
     interaction:{mode:'cartera',intersect:false}, layout:{padding:{top:16,right:2,bottom:4}},
     scales:{
       x:{type:'linear',min:minX,max:maxX,grid:{display: chartStyle==='velas', color:grid,drawTicks:false},border:{display:false,dash:[2,4]},
-        ticks:{color:muted,font:{family:'IBM Plex Sans',size:12},maxRotation:0,maxTicksLimit:desk?10:5,callback:xTick}},
+        ticks:{color:muted,font:{family:'IBM Plex Sans',size:12},maxRotation:0,autoSkip:!xIdx,maxTicksLimit:xIdx?undefined:(desk?10:5),callback:xTick},
+        afterBuildTicks: xIdx ? (ax=>{ ax.ticks=xIdx.map(v=>({value:v})); }) : undefined},
       y:{position:'right',min: +(lo-pad).toFixed(2), max: +(hi+pad).toFixed(2),grid:{color:grid,drawTicks:false},border:{display:false,dash:[2,4]},ticks:{color:muted,font:{family:'IBM Plex Sans',size:12},maxTicksLimit:7,padding:6,callback:v=>fmtN.format(v)}}
     },
     plugins:{legend:{display:false},tooltip:{enabled:false,external:externalTip}}
@@ -1291,7 +1347,9 @@ const btcCross={ id:'btcCross', afterDatasetsDraw(c){ const a=c.tooltip&&c.toolt
 function drawBtc(pts, a0, b0){
   if(!window.Chart) return;
   const ac=cssv('--asst-c'), bc=cssv('--btc-c'), grid=cssv('--grid'), muted=cssv('--tick'), surf=cssv('--surface'), line=cssv('--line');
-  const xs=pts.map(p=>ts(p.d)), desk=isDesk();
+  // no weekends: ASST only trades on weekdays, so the chart keeps those days, one after the other
+  pts=pts.filter(p=>{ const w=new Date(p.d+'T12:00:00Z').getUTCDay(); return w!==0 && w!==6; });
+  const xs=pts.map((p,i)=>i), desk=isDesk();
   const mk=(k,base)=>pts.map((p,i)=>({x:xs[i], y:(p[k]/base-1)*100, p:{...p,a0,b0}}));
   const anim = btcAnim && !reduced(); btcAnim=false;
   const data={datasets:[
@@ -1301,7 +1359,7 @@ function drawBtc(pts, a0, b0){
   const options={responsive:true,maintainAspectRatio:false, animation: anim?{duration:800,easing:'easeOutQuart'}:false,
     events:['mousemove','mouseout','click','touchstart','touchmove','touchend'],
     interaction:{mode:'index',intersect:false}, layout:{padding:{top:8,right:desk?12:4}},
-    scales:{ x:{type:'linear',min:xs[0],max:xs[xs.length-1],grid:{display:false},border:{color:grid},ticks:{color:muted,font:{family:'IBM Plex Sans',size:12},maxRotation:0,maxTicksLimit:desk?10:5,callback:v=>{const d=new Date(v);return `${d.getUTCDate()}/${d.getUTCMonth()+1}`;}}},
+    scales:{ x:{type:'linear',min:xs[0],max:xs[xs.length-1],grid:{display:false},border:{color:grid},ticks:{color:muted,font:{family:'IBM Plex Sans',size:12},maxRotation:0,precision:0,maxTicksLimit:desk?10:5,callback:v=>{ const q=pts[Math.round(v)]; if(!q || Math.abs(v-Math.round(v))>.01) return ''; const [,mm,dd]=q.d.split('-'); return `${+dd}/${+mm}`; }}},
       y:{position:'right',grid:{color:c=>c.tick && c.tick.value===0 ? line : grid, lineWidth:c=>c.tick && c.tick.value===0 ? 1.2 : 1},border:{display:false,dash:[2,4]},ticks:{color:muted,font:{family:'IBM Plex Sans',size:12},maxTicksLimit:6,callback:v=>(v>0?'+':'')+Math.round(v)+'%'}} },
     plugins:{legend:{display:false},tooltip:{enabled:false,external:btcTipFn}}
   };
@@ -1319,7 +1377,7 @@ async function saveAmp(){
   const raw=$('ampVal').value.trim(), v = raw==='' ? null : +(+raw).toFixed(4);
   if(v!==null && !(v>=0 && v<100)) return; if(v===ampRatio) return;
   const d = v===null ? null : today();
-  const {error}=await sb.from('config').upsert({user_id:user.id, av_key:avKey, fh_key:fhKey, amp_ratio:v, amp_date:d});
+  const {error}=await sb.from('config').upsert({user_id:user.id, av_key:avKey, fh_key:fhKey, td_key:tdKey, amp_ratio:v, amp_date:d});
   if(error){ toast(/amp_/.test(error.message) ? "Falta afegir les columnes de l'amplification ratio a Supabase (mira les instruccions)." : "No s'ha pogut desar: "+error.message); return; }
   ampRatio=v; ampDate=d; showAmp(); haptic(); toast('Amplification ratio desada.');
 }
@@ -1427,17 +1485,17 @@ $('bDel').addEventListener('click', async ()=>{
 });
 
 // ---------- settings ----------
-$('setBtn').addEventListener('click',()=>{ $('avKey').value=avKey; $('fhKey').value=fhKey; $('setMsg').textContent=''; openSheet('setSheet'); });
+$('setBtn').addEventListener('click',()=>{ $('avKey').value=avKey; $('fhKey').value=fhKey; $('tdKey').value=tdKey; $('setMsg').textContent=''; openSheet('setSheet'); });
 $('setSheet').addEventListener('submit', async e=>{
-  e.preventDefault(); const k=$('avKey').value.trim(), f=$('fhKey').value.trim();
-  const {error}=await sb.from('config').upsert({user_id:user.id, av_key:k, fh_key:f, ...(ampRatio!=null?{amp_ratio:ampRatio, amp_date:ampDate}:{})});
-  if(error){ $('setMsg').className='msg err'; $('setMsg').textContent = /fh_key/.test(error.message) ? "Falta afegir la columna fh_key a Supabase (mira les instruccions)." : "No s'ha pogut desar: "+error.message; return; }
-  avKey=k; fhKey=f; closeSheets(); toast('Configuració desada.'); refreshLive(true);
+  e.preventDefault(); const k=$('avKey').value.trim(), f=$('fhKey').value.trim(), td=$('tdKey').value.trim();
+  const {error}=await sb.from('config').upsert({user_id:user.id, av_key:k, fh_key:f, td_key:td, ...(ampRatio!=null?{amp_ratio:ampRatio, amp_date:ampDate}:{})});
+  if(error){ $('setMsg').className='msg err'; $('setMsg').textContent = /fh_key|td_key/.test(error.message) ? "Falta afegir una columna a la taula config de Supabase (mira les instruccions)." : "No s'ha pogut desar: "+error.message; return; }
+  avKey=k; fhKey=f; tdKey=td; closeSheets(); toast('Configuració desada.'); refreshLive(true); refreshBars(true).then(ok=>{ if(ok) render(); });
 });
 function wipeSession(){ try{ [localStorage, sessionStorage].forEach(st=>Object.keys(st).filter(k=>k.startsWith('sb-')).forEach(k=>st.removeItem(k))); localStorage.removeItem('fxLive'); }catch(e){} }
 function toLogin(){
   if(typeof liveTimer!=='undefined') clearInterval(liveTimer);
-  user=null; buys=[]; prices=[]; live=null; liveFx=null; avKey=''; fhKey=''; listSig=''; ampRatio=null; ampDate=null; btcLive=null;
+  user=null; buys=[]; prices=[]; live=null; liveFx=null; avKey=''; fhKey=''; tdKey=''; listSig=''; ampRatio=null; ampDate=null; btcLive=null;
   closeSheets(); $('lPass').value=''; $('lMsg').textContent='';
   setTimeout(()=>{ showLogin(); $('appView').classList.add('loading'); },320);
 }
@@ -1516,10 +1574,10 @@ async function loadData(){
   ]);
   if(c.error||p.error){ toast("No s'han pogut carregar les dades: "+((c.error||p.error).message)); }
   buys=(c.data||[]).map(b=>({...b, valor:+b.valor, preu:+b.preu, comissio:+b.comissio, accions:+b.accions}));
-  prices=p.data||[]; avKey=(g.data&&g.data.av_key)||''; fhKey=(g.data&&g.data.fh_key)||'';
+  prices=p.data||[]; avKey=(g.data&&g.data.av_key)||''; fhKey=(g.data&&g.data.fh_key)||''; tdKey=(g.data&&g.data.td_key)||'';
   ampRatio = g.data && g.data.amp_ratio!=null ? +g.data.amp_ratio : null; ampDate = (g.data && g.data.amp_date) || null; showAmp();
   render(); $('appView').classList.remove('loading');
-  refreshLive().then(()=>setTimeout(loadOhlc, 1500));
+  refreshLive().then(()=>setTimeout(loadOhlc, 1500)); refreshBars().then(ok=>{ if(ok) render(); });
 }
 
 // ---------- live price (Finnhub) + live EUR/USD (Alpha Vantage, at most once an hour) ----------
@@ -1548,7 +1606,7 @@ async function refreshLive(loud){
   }catch(e){ if(loud) toast("No s'ha pogut connectar amb Finnhub. Comprova la connexió."); return false; }
   finally{ liveBusy=false; }
 }
-function startLiveTimer(){ clearInterval(liveTimer); liveTimer=setInterval(async ()=>{ if(document.visibilityState==='visible' && user){ await refreshLive(); if(btcVisible() && fhKey){ await refreshBtcLive(); renderBtc(); } } }, 60e3); }
+function startLiveTimer(){ clearInterval(liveTimer); liveTimer=setInterval(async ()=>{ if(document.visibilityState==='visible' && user){ await refreshLive(); if(await refreshBars()) render(); if(btcVisible() && fhKey){ await refreshBtcLive(); renderBtc(); } } }, 60e3); }
 startLiveTimer();
 function showApp(){ $('loginView').hidden=true; $('appView').hidden=false; $('tabbar').hidden=false;
   let i=0; document.querySelectorAll('#vBtc .coin, #vBtc .band, #vBtc .btcchart, #vBtc .amp, #appView .top, #vInici .hero, #vInici .tile, #vInici .chartcard, #vInici .updline, .bwrap .sectionhead, .bwrap .card.sum, .simwrap > *, .simres .tile').forEach(el=>{ el.classList.add('stg'); el.style.setProperty('--i', i++ % 12); });
