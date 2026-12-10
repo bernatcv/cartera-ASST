@@ -115,6 +115,8 @@ input.f:focus{outline:2px solid var(--accent);border-color:transparent}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.15)}
 .chartbox{position:relative;height:240px;touch-action:pan-y}
 html,body{overflow-x:clip}
+.pr-v,#hVal,.bperf .bp-grid b{display:block;max-width:100%;min-width:0;white-space:nowrap;overflow:hidden}
+.bperf .bp-main b{min-width:0;max-width:100%;white-space:nowrap;overflow:hidden} .taxrows div{flex-wrap:wrap} .taxrows div>b{margin-left:auto}
 /* charts never widen their card: the canvas follows the box, not the other way round */
 .chartbox,.btcbox{width:100%;min-width:0;max-width:100%;overflow:hidden}
 .chartbox canvas,.btcbox canvas{display:block;max-width:100%}
@@ -133,7 +135,7 @@ html,body{overflow-x:clip}
 .coin{background:var(--surface);border-radius:16px;padding:12px 14px;display:grid;gap:2px;min-width:0;box-shadow:inset 0 3px 0 var(--c)}
 .coin .nm{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}
 .coin .nm i{width:10px;height:10px;border-radius:50%;background:var(--c)}
-.coin .v{font-family:var(--mono);font-size:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coin .v{font-family:var(--mono);font-size:19px;font-weight:600;white-space:nowrap;overflow:hidden}
 .coin .u{font-family:var(--mono);font-size:11px;color:var(--muted)}
 .coin .r{font-family:var(--mono);font-size:15px;font-weight:600;margin-top:4px}
 .coin .s{font-size:11px;color:var(--muted)}
@@ -154,7 +156,7 @@ html,body{overflow-x:clip}
 .sw-asst{width:18px;height:3px;border-radius:2px;background:var(--asst-c)} .sw-btc{width:18px;height:3px;border-radius:2px;background:var(--btc-c)}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .tile{background:var(--surface);border-radius:14px;padding:12px 14px;display:grid;gap:2px;min-width:0}
-.tile .v{font-family:var(--mono);font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .v{font-family:var(--mono);font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden}
 .tile .n{font-family:var(--mono);font-size:11px;color:var(--muted)}
 .tile.hl{box-shadow:inset 4px 0 0 var(--tone,var(--line))}
 .tile.d-only{display:none}
@@ -462,7 +464,7 @@ input.f:focus{outline:1px solid var(--accent);border-color:var(--accent)}
 .bperf .bp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding-top:10px;border-top:1px solid var(--line)}
 .bperf .bp-grid div{display:grid;gap:2px;min-width:0}
 .bperf .bp-grid b{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
-.bperf .bp-grid small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bperf .bp-grid small{font-size:12px;color:var(--muted)}
 .bperf small.pos{color:var(--good)} .bperf small.neg{color:var(--bad)}
 .tip .tsub{display:block;font-size:10.5px;font-weight:600;letter-spacing:.88px;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
 @media (max-width:899px){ .tip{padding:10px 12px;font-size:12px} .tip b{font-size:13px;margin-bottom:4px} .tip .row{margin-top:2px;gap:14px} .tip .sep{margin:6px 0 4px} }
@@ -495,12 +497,12 @@ input.f:focus{outline:1px solid var(--accent);border-color:var(--accent)}
 .brand h1{white-space:nowrap}
 @media (max-width:899px){ .brand{flex-direction:column;align-items:flex-start;gap:4px} .brand h1{font-size:28px} }
 /* mid-size screens (tablets, small laptops): 3 tiles per row so the numbers fit */
-@media (min-width:900px) and (max-width:1279px){ .tiles{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@media (min-width:900px) and (max-width:1439px){ .tiles{grid-template-columns:repeat(3,minmax(0,1fr))} }
 /* very narrow phones (≤360px): smaller title and icon buttons so the header fits */
 .brand{min-width:0} .iconbtns{flex:none}
 @media (max-width:360px){ .brand h1{font-size:23px} .iconbtns{gap:5px} .iconbtns .ibtn{width:38px;height:38px;min-width:38px} .top{gap:8px;padding-left:4px;padding-right:4px} }
 @media (min-width:900px){ .brand{align-items:baseline;gap:14px} .pagenav{flex:none;align-self:center} .pagenav button{flex:none;padding:0 16px;white-space:nowrap} }
-#tCurL{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tCurL{white-space:normal}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -771,12 +773,24 @@ const isDesk = () => matchMedia('(min-width:900px)').matches;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const haptic = (ms=8) => { try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} };
 // animated numbers: counts from the previous value to the new one
+// numbers are never cut: if a figure doesn't fit its box, its font shrinks until it does
+const FIT_SEL='.tile .v, .coin .v, .pr-v, #hVal, .bp-main b, .bperf .bp-grid b';
+function fitText(el){ if(!el || !el.isConnected) return; el.style.fontSize=''; const w=el.clientWidth; if(!w) return;
+  if(el.scrollWidth<=w+.5) return; let sz=parseFloat(getComputedStyle(el).fontSize);
+  // first jump straight to the estimated size, then fine-tune
+  sz=Math.max(9, Math.floor(sz*w/el.scrollWidth*10)/10); el.style.fontSize=sz+'px';
+  while(el.scrollWidth>el.clientWidth+.5 && sz>9){ sz-=.5; el.style.fontSize=sz+'px'; } }
+function fitAll(){ document.querySelectorAll(FIT_SEL).forEach(fitText); }
+// refit whenever the layout changes size (rotation, window resize, a view or sheet appearing)
+{ let fT; const ro=new ResizeObserver(()=>{ clearTimeout(fT); fT=setTimeout(fitAll,60); }); addEventListener('DOMContentLoaded',()=>{ document.querySelectorAll('.view,.sheet,#appView').forEach(e=>ro.observe(e)); }); if(document.readyState!=='loading') document.querySelectorAll('.view,.sheet,#appView').forEach(e=>ro.observe(e)); }
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>fitAll());
 function setNum(id, v, f, cl){
   const el=$(id); if(cl!==undefined) el.className=cl;
+  if(el.matches && el.matches(FIT_SEL)){ el.textContent=f(v); fitText(el); }
   const prev = el._v===undefined ? 0 : el._v; el._v = v;
   if(prev===undefined || !isFinite(prev) || !isFinite(v) || prev===v || reduced()){ el.textContent=f(v); return; }
   cancelAnimationFrame(el._raf); const t0=performance.now(), d=750;
-  const step=now=>{ const k=Math.min(1,(now-t0)/d), e=1-Math.pow(1-k,4); el.textContent=f(prev+(v-prev)*e); if(k<1) el._raf=requestAnimationFrame(step); };
+  const step=now=>{ const k=Math.min(1,(now-t0)/d), e=1-Math.pow(1-k,4); el.textContent=f(prev+(v-prev)*e); if(k<1) el._raf=requestAnimationFrame(step); else if(el.matches(FIT_SEL)) fitText(el); };
   el._raf=requestAnimationFrame(step);
 }
 function flash(ids){ ids.forEach(i=>{ const el=$(i); if(!el) return; const c=el.closest('.tile,.hero,.card')||el; c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash'); }); }
@@ -975,6 +989,7 @@ function render(){
   renderSim(T);
   drawChart(T, asc, maxV);
   renderBtc();
+  requestAnimationFrame(fitAll);
 }
 
 function simShares(T){ const x=parseFloat($('simSh').value); return x>=0 && $('simSh').value!=='' ? x : T.sh; }
@@ -1023,7 +1038,7 @@ function renderSim(T){
   renderSimShares(T);
   const raw = parseFloat($('simVal').value);
   simEur = raw>0 ? (simCur==='EUR'? raw : raw/T.curO.fx) : null;
-  const on = simEur!=null && simShares(T)>0; renderTax(T,on);
+  const on = simEur!=null && simShares(T)>0; renderTax(T,on); requestAnimationFrame(()=>document.querySelectorAll('#taxOut .v').forEach(fitText));
   $('simRes').classList.toggle('off',!on); $('lgSim').hidden = !on;
   if(!on){ ['sV','sD','sPLv','sR'].forEach(i=>{ $(i).textContent='–'; $(i)._v=undefined; }); $('sVx').textContent=T.sh?'escriu un preu':'afegeix una compra'; $('sDx').textContent=''; $('sPLx').textContent='';
     ['sPLt','sRt'].forEach(i=>$(i).style.setProperty('--tone','var(--line)')); $('sPLv').className='v'; $('sR').className='v'; return; }
@@ -1299,7 +1314,7 @@ $('chartbox').addEventListener('touchend',()=>{ clearTimeout(tipT);
   tipT=setTimeout(()=>{ if(chart){ chart.setActiveElements([]); chart.tooltip.setActiveElements([],{x:0,y:0}); chart.update('none'); } $('tip').style.opacity=0; if(headDef) paintHead(headDef); }, onBubble?2500:250); });
 $('chartbox').addEventListener('mouseleave',()=>{ if(headDef) paintHead(headDef); });
 document.querySelectorAll('#rng button').forEach(b=>b.addEventListener('click',()=>{ haptic(); range=+b.dataset.r; chartMode='range'; document.querySelectorAll('#rng button').forEach(x=>x.setAttribute('aria-pressed',x===b)); render(); }));
-let rzT; addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ render(); placeThumbs(); placeInd(); },200); });
+let rzT; addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ render(); placeThumbs(); placeInd(); fitAll(); },200); });
 
 // ---------- BTC vs ASST ----------
 const BTC_EMB = [["2026-08-13",55006],["2026-08-14",54469],["2026-08-15",54515],["2026-08-16",54303],["2026-08-17",55662],["2026-08-18",55888],["2026-08-19",59331],["2026-08-20",62505],["2026-08-21",66974],["2026-08-22",65787],["2026-08-23",66512],["2026-08-24",67697],["2026-08-25",67247],["2026-08-26",67782],["2026-08-27",68911],["2026-08-28",67190],["2026-08-29",67582],["2026-08-30",67018],["2026-08-31",67629],["2026-09-01",66783],["2026-09-02",66736],["2026-09-03",69874],["2026-09-04",68648],["2026-09-05",68789],["2026-09-06",69179],["2026-09-07",68038],["2026-09-08",67495],["2026-09-09",67318],["2026-09-10",65951],["2026-09-11",66588],["2026-09-12",66666],["2026-09-13",66264],["2026-09-14",67678],["2026-09-15",65527],["2026-09-16",66409],["2026-09-17",66551],["2026-09-18",70332],["2026-09-19",70645],["2026-09-20",70698],["2026-09-21",75538],["2026-09-22",75259],["2026-09-23",74157],["2026-09-24",74202],["2026-09-25",73841],["2026-09-26",74158],["2026-09-27",74226],["2026-09-28",73429],["2026-09-29",73750],["2026-09-30",73778],["2026-10-01",75400],["2026-10-02",75144],["2026-10-03",75350],["2026-10-04",76859],["2026-10-05",76463],["2026-10-06",76015],["2026-10-07",74369],["2026-10-08",72873],["2026-10-09",73743],["2026-10-10",74059],["2026-10-11",74701],["2026-10-12",73269],["2026-10-13",74206],["2026-10-14",72921],["2026-10-15",73252],["2026-10-16",72545],["2026-10-17",72479],["2026-10-18",73072],["2026-10-19",72999],["2026-10-20",73869],["2026-10-21",74818],["2026-10-22",72469],["2026-10-23",72434],["2026-10-24",72159],["2026-10-25",71354],["2026-10-26",71601],["2026-10-27",72599],["2026-10-28",72861],["2026-10-29",69581],["2026-10-30",69236],["2026-10-31",69427],["2026-11-01",70171],["2026-11-02",68546],["2026-11-03",69042],["2026-11-04",71612],["2026-11-05",67702],["2026-11-06",67981],["2026-11-07",68021],["2026-11-08",67066],["2026-11-09",67091],["2026-11-10",66008],["2026-11-11",66659],["2026-11-12",64614]];   // Alpha Vantage, BTC/EUR daily close (fallback until the app downloads the full history)
@@ -1439,7 +1454,7 @@ document.querySelectorAll('#tabbar button').forEach(b=>b.addEventListener('click
   b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id===b.dataset.v));
   document.querySelectorAll('#tabbar button').forEach(x=>{ if(x===b) x.setAttribute('aria-current','page'); else x.removeAttribute('aria-current'); });
-  placeInd(); scrollTo(0,0);
+  placeInd(); scrollTo(0,0); requestAnimationFrame(fitAll);
   if(b.dataset.v==='vInici'){ chartMode='range'; render(); }
   if(b.dataset.v==='vBtc'){ btcAnim=true; openBtc(); }
   $('pgTitle').innerHTML = b.dataset.v==='vBtc' ? 'BTC <em>vs</em> ASST' : '<em>Cartera</em> ASST'; $('pgTk').textContent = b.dataset.v==='vBtc' ? 'Rendiment comparat' : 'Nasdaq: ASST';
@@ -1483,7 +1498,7 @@ function perfBuy(b){
       ${bu? `<div><span class="lbl">BTC aquell dia</span><b>${fmtU0.format(bu)}</b><small>tancament del ${fds(b.data)}</small></div>
       <div><span class="lbl">BTC ara</span><b>${bn? fmtU0.format(bn) : '–'}</b><small class="${bn?cls(bn/bu-1):''}">${bn? fmtP.format(bn/bu-1)+' des d\'aleshores' : ''}</small></div>` : ''}
     </div>`;
-  el.hidden=false;
+  el.hidden=false; requestAnimationFrame(()=>el.querySelectorAll('b').forEach(fitText));
 }
 function openBuy(b){
   editing = b ? b.id : null; $('bMsg').textContent=''; lastBV=null;
