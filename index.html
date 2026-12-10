@@ -114,6 +114,11 @@ input.f:focus{outline:2px solid var(--accent);border-color:transparent}
 .seg button{flex:1;min-height:34px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-weight:600;font-size:13px;padding:0 8px}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.15)}
 .chartbox{position:relative;height:240px;touch-action:pan-y}
+html,body{overflow-x:clip}
+/* charts never widen their card: the canvas follows the box, not the other way round */
+.chartbox,.btcbox{width:100%;min-width:0;max-width:100%;overflow:hidden}
+.chartbox canvas,.btcbox canvas{display:block;max-width:100%}
+.chartcard,.btcchart,.desk>*,.btcrow>*,.chartrow,.chhead,.ch-l,main,.view{min-width:0}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--muted);padding:0 4px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .sw-l{width:18px;height:3px;border-radius:2px;background:linear-gradient(90deg,var(--lc1),var(--lc2))} .sw-a{width:18px;border-top:2px dotted var(--muted)} .sw-d{width:10px;height:10px;border-radius:50%;background:var(--accent)} .sw-s{width:18px;border-top:2px dashed var(--accent)}
@@ -418,6 +423,7 @@ input.f:focus{outline:1px solid var(--accent);border-color:var(--accent)}
 /* chart header like "$93.21 · Price vs. Stated Amount" */
 .chhead{padding:4px 4px 2px}
 .chhead .pr-d{font-size:13px;color:var(--ink);opacity:.9}
+.chhead .pr-x{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums} .chhead .pr-x b{font-weight:600;color:var(--ink)} .chhead .pr-x span{white-space:nowrap} .chhead.scrub .pr-x{visibility:hidden}
 .is-live .pr-dot{background:var(--good)}
 /* tooltips like the dashboard popover */
 .tip{background:var(--pop);border:.8px solid var(--line);border-radius:10px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.45);font-family:var(--display);font-size:13px;color:var(--ink)}
@@ -488,6 +494,11 @@ input.f:focus{outline:1px solid var(--accent);border-color:var(--accent)}
 /* title on one line; the eyebrow goes under it on phones */
 .brand h1{white-space:nowrap}
 @media (max-width:899px){ .brand{flex-direction:column;align-items:flex-start;gap:4px} .brand h1{font-size:28px} }
+/* mid-size screens (tablets, small laptops): 3 tiles per row so the numbers fit */
+@media (min-width:900px) and (max-width:1279px){ .tiles{grid-template-columns:repeat(3,minmax(0,1fr))} }
+/* very narrow phones (≤360px): smaller title and icon buttons so the header fits */
+.brand{min-width:0} .iconbtns{flex:none}
+@media (max-width:360px){ .brand h1{font-size:23px} .iconbtns{gap:5px} .iconbtns .ibtn{width:38px;height:38px;min-width:38px} .top{gap:8px;padding-left:4px;padding-right:4px} }
 @media (min-width:900px){ .brand{align-items:baseline;gap:14px} .pagenav{flex:none;align-self:center} .pagenav button{flex:none;padding:0 16px;white-space:nowrap} }
 #tCurL{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -545,6 +556,7 @@ input.f:focus{outline:1px solid var(--accent);border-color:var(--accent)}
           <span class="pr-v sk" id="hPriceV">–</span>
           <span class="ch-chg" id="cChg">–</span>
           <span class="pr-d" id="hPriceD">–</span>
+          <span class="pr-x" id="hExt" hidden></span>
         </div>
         <span class="pr-u" id="hPriceU">–</span>
       </div>
@@ -843,14 +855,38 @@ const nyDay = ms => new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York'
 // ---------- intraday 5-minute bars (Twelve Data, free key) + the app's own ticks ----------
 const B5=5*60e3;
 function loadBars(){ try{ const c=JSON.parse(localStorage.getItem('bars5')||'null'); if(c && c.rows) return c; }catch(e){} return {t:0,rows:[]}; }
+// market state now, New York hours: pre-market 4:00–9:30, session 9:30–16:00, after hours 16:00–20:00
+function marketState(){ const n=Date.now(), d=nyDay(n), wd=new Date(d+'T12:00:00Z').getUTCDay();
+  if(wd===0||wd===6) return 'closed';
+  if(n>=nyTime(d,4,0) && n<nyTime(d,9,30)) return 'pre';
+  if(n>=nyTime(d,9,30) && n<nyTime(d,16,0)) return 'open';
+  if(n>=nyTime(d,16,0) && n<nyTime(d,20,0)) return 'post';
+  return 'closed'; }
+const STATE_LBL={open:'Obert',pre:'Tancat',post:'Tancat',closed:'Tancat'};
+const whenFmt = ms => new Intl.DateTimeFormat('ca-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(ms));
+// latest pre-market or after-hours price (Twelve Data bars outside 9:30–16:00), compared with the last regular close
+function extPrice(T){
+  const rows=loadBars().rows; if(!rows.length) return null; const r=rows[rows.length-1], t=r[0]+B5, d=nyDay(r[0]);
+  if(Date.now()-t > 18*3600e3) return null;
+  const open=nyTime(d,9,30), close=nyTime(d,16,0); let kind, base;
+  if(r[0]<open){ kind='pre'; const prev=T.s.filter(x=>x[0]<d); base=prev.length? prev[prev.length-1][1].usd : null; }
+  else if(r[0]>=close){ kind='post'; const day=T.s.find(x=>x[0]===d); base = live && live.day===d ? live.usd : (day? day[1].usd : null); }
+  else return null;
+  if(!(base>0)) return null;
+  const fx = live ? live.fx : T.curO.fx;
+  return {kind, usd:r[4], eur:r[4]/fx, d:(r[4]-base)/fx, r:r[4]/base-1, t}; }
+function paintExt(T){ const el=$('hExt'), x=extPrice(T);
+  if(!x){ el.hidden=true; return; }
+  el.innerHTML=`${x.kind==='pre'?'Abans de l\'horari comercial':'Després de l\'horari comercial'} <b>${fmtE.format(x.eur)}</b> <span class="${cls(x.d)}">${signE(x.d)} (${fmtP.format(x.r)})</span>`;
+  el.hidden=false; }
 function marketOpen(){ const d=nyDay(Date.now()), wd=new Date(d+'T12:00:00Z').getUTCDay(); if(wd===0||wd===6) return false; const n=Date.now(); return n>=nyTime(d,9,25) && n<=nyTime(d,16,10); }
 let barsBusy=false;
 async function refreshBars(force){
   if(!tdKey || barsBusy) return false; const c=loadBars();
   // during the session every 5 minutes (≈80 calls a day, the free plan allows 800); outside it, a few times a day
-  if(!force && Date.now()-c.t < (marketOpen()? 5*60e3 : 3*3600e3)) return false;
+  const st=marketState(); if(!force && Date.now()-c.t < (st==='open'? 5*60e3 : st==='closed'? 3*3600e3 : 10*60e3)) return false;
   barsBusy=true;
-  try{ const r=await fetch('https://api.twelvedata.com/time_series?'+new URLSearchParams({symbol:'ASST',interval:'5min',outputsize:'500',timezone:'UTC',order:'ASC',apikey:tdKey}), {cache:'no-store', signal:AbortSignal.timeout(15000)});
+  try{ const r=await fetch('https://api.twelvedata.com/time_series?'+new URLSearchParams({symbol:'ASST',interval:'5min',outputsize:'1000',prepost:'true',timezone:'UTC',order:'ASC',apikey:tdKey}), {cache:'no-store', signal:AbortSignal.timeout(15000)});
     const j=await r.json();
     if(j && Array.isArray(j.values)){ const rows=j.values.map(v=>[Date.parse(v.datetime.replace(' ','T')+'Z'),+v.open,+v.high,+v.low,+v.close]).filter(x=>x[0]>0 && x[4]>0).sort((a,b)=>a[0]-b[0]);
       if(rows.length){ try{ localStorage.setItem('bars5',JSON.stringify({t:Date.now(),rows})); }catch(e){} return true; } }
@@ -1218,7 +1254,8 @@ function drawChart(T, asc, maxV){
     const bp = dayMode ? (pcEur ? {eur:pcEur} : (line[0] ? {eur:line[0].y} : null)) : (line.find(p=>p.x>=minX+0.6) || line[0]);
     headBase = bp ? {eur: bp.eur!=null ? bp.eur : bp.y, lbl: RANGE_LBL[range]} : null;
     const PL=priceLabel(T);
-    headDef = {eur:T.cur, usd:T.curO.usd, est:T.curO.est, fresh:PL.fresh, when: PL.long};
+    headDef = {eur:T.cur, usd:T.curO.usd, est:T.curO.est, fresh:PL.fresh, when: STATE_LBL[marketState()]+' · '+whenFmt(Date.now())};
+    paintExt(T);
     if(!$('hPriceRow').classList.contains('scrub')) paintHead(headDef);
   }
   const lo=Math.min(...vis), hi=Math.max(...vis), boxH=Math.max(150, ($('chartbox').clientHeight||240)-40);
