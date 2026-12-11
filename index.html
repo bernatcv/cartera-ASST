@@ -118,8 +118,9 @@ html,body{overflow-x:clip}
 .pr-v,#hVal,.bperf .bp-grid b{display:block;max-width:100%;min-width:0;white-space:nowrap;overflow:hidden}
 .bperf .bp-main b{min-width:0;max-width:100%;white-space:nowrap;overflow:hidden} .taxrows div{flex-wrap:wrap} .taxrows div>b{margin-left:auto}
 /* charts never widen their card: the canvas follows the box, not the other way round */
-.chartbox,.btcbox{width:100%;min-width:0;max-width:100%;overflow:hidden}
-.chartbox canvas,.btcbox canvas{display:block;max-width:100%}
+.chartbox,.btcbox{width:100%;min-width:0;max-width:100%;overflow:visible}
+/* the purchase card may rise over the card header, so the box itself must not clip it */
+.chartbox canvas,.btcbox canvas{display:block;max-width:100% !important}
 .chartcard,.btcchart,.desk>*,.btcrow>*,.chartrow,.chhead,.ch-l,main,.view{min-width:0}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--muted);padding:0 4px}
 .legend span{display:inline-flex;align-items:center;gap:6px}
