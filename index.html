@@ -440,7 +440,7 @@ input.f:focus{outline:1px solid var(--accent);border-color:var(--accent)}
 .taxbox{min-width:0;max-width:100%;box-sizing:border-box;overflow:hidden;margin-top:16px;padding:16px 18px;border-radius:14px;background:var(--field);border:.8px solid var(--line);display:grid;gap:12px}
 .taxhead{display:grid;gap:10px}
 .taxhead>.lbl{color:var(--accent);text-transform:uppercase;letter-spacing:.88px;font-size:11px;font-weight:600}
-.taxother{display:grid;gap:6px;font-size:11px;letter-spacing:.88px;text-transform:uppercase;color:var(--muted)}
+.taxother{display:grid;gap:6px;font-size:11px;letter-spacing:.88px;text-transform:uppercase;color:var(--muted)} .taxhead .taxnote{margin-top:-4px}
 .taxrows{display:grid;gap:6px;font-variant-numeric:tabular-nums}
 .taxrows div{display:flex;justify-content:space-between;gap:12px;font-size:14px}
 .taxrows span{color:var(--muted)} .taxrows b{white-space:nowrap}
@@ -640,7 +640,7 @@ input.f:focus{outline:1px solid var(--accent);border-color:var(--accent)}
         </div>
         <div class="taxbox" id="taxBox">
           <div class="taxhead"><span class="lbl">Tributació si venguessis · IRPF (Catalunya)</span>
-            <label class="taxother" for="taxOther">Altres guanys de l'estalvi aquest any (€)<input class="f num" id="taxOther" type="number" step="1" min="0" inputmode="decimal" placeholder="0"></label></div>
+            </div>
           <div id="taxOut"><p class="taxnote">Escriu un preu suposat per veure quant et quedaria net després d'impostos.</p></div>
           <details class="taxhow"><summary>Com s'aplica l'impost?</summary>
             <ul>
@@ -1016,7 +1016,7 @@ function fifoCost(n, T){ let left=n, cost=0;
 function renderTax(T, on){
   const out=$('taxOut');
   if(!on){ out.innerHTML=`<p class="taxnote">Escriu un preu suposat per veure quant et quedaria net després d'impostos.</p>`; return; }
-  const n=simShares(T), sale=n*simEur, cost=fifoCost(n,T), gain=sale-cost, other=Math.max(0,parseFloat($('taxOther').value)||0);
+  const n=simShares(T), sale=n*simEur, cost=fifoCost(n,T), gain=sale-cost, other=0;
   const rows = gain>0 ? taxSplit(gain,other) : [], tax=rows.reduce((a,r)=>a+r.tax,0), net=gain-tax, eff=gain>0? tax/gain : 0;
   const tram=t=> t.hi===Infinity ? `Més de ${fmtE0.format(t.lo)}` : `${fmtE0.format(t.lo)} – ${fmtE0.format(t.hi)}`;
   out.innerHTML=`
@@ -1564,7 +1564,6 @@ $('logoutBtn').addEventListener('click', async ()=>{
 
 // ---------- simulator ----------
 let simT; $('simVal').addEventListener('input',()=>{ clearTimeout(simT); simT=setTimeout(render,120); });
-$('taxOther').addEventListener('input',()=>{ clearTimeout(simT); simT=setTimeout(render,120); });
 document.querySelectorAll('#curSeg button').forEach(b=>b.addEventListener('click',()=>{
   if(b.dataset.c===simCur) return; const fx=totals().curO.fx, raw=parseFloat($('simVal').value);
   if(raw>0) $('simVal').value=(b.dataset.c==='USD'? raw*fx : raw/fx).toFixed(2);
