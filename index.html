@@ -1030,8 +1030,10 @@ function renderTax(T, on){
       </tbody></table>
       ${other>0?`<p class="taxnote">Com que ja tens ${fmtE.format(other)} d'altres guanys aquest any, aquest guany comença a tributar a partir d'aquí.</p>`:''}` : ''}
     <div class="taxres">
+      <div class="tile"><span class="lbl">Aportació</span><span class="v">${fmtE.format(cost)}</span><span class="n">${n<T.sh-1e-9 ? 'el que et van costar aquestes accions' : n>T.sh+1e-9 ? 'les teves compres + les accions de més' : 'tot el que has invertit (comissions incloses)'}</span></div>
       <div class="tile"><span class="lbl">Impost IRPF</span><span class="v">${fmtE.format(tax)}</span><span class="n">${gain>0? 'tipus efectiu '+fmtP.format(eff).replace('+','') : 'no pagues res'}</span></div>
-      <div class="tile hl" style="--tone:${net>0?'var(--good)':net<0?'var(--bad)':'var(--line)'}"><span class="lbl">Guany net</span><span class="v ${cls(net)}">${signE(net)}</span><span class="n">${fmtE.format(sale-tax)} a la butxaca</span></div>
+      <div class="tile hl" style="--tone:${net>0?'var(--good)':net<0?'var(--bad)':'var(--line)'}"><span class="lbl">Guany net</span><span class="v ${cls(net)}">${signE(net)}</span><span class="n">després d'impostos</span></div>
+      <div class="tile hl" style="--tone:var(--accent)"><span class="lbl">Aportació + guany net</span><span class="v">${fmtE.format(cost+net)}</span><span class="n">el que et quedaria a la butxaca</span></div>
     </div>
     ${gain<=0?`<p class="taxnote">Amb aquest preu hi hauria pèrdua: no pagues impost i la pots compensar amb altres guanys (aquest any o els 4 següents).</p>`:''}`;
 }
