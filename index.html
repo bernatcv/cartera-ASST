@@ -115,7 +115,6 @@ input.f:focus{outline:2px solid var(--accent);border-color:transparent}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.15)}
 .chartbox{position:relative;height:240px;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .chartbox.panning{cursor:grabbing}
-.panback{position:absolute;left:4px;top:4px;z-index:5;font:600 12px/1 'IBM Plex Sans',system-ui,sans-serif;padding:7px 10px;border-radius:999px;border:.8px solid var(--line);background:var(--card,var(--bg));color:var(--accent);cursor:pointer}
 html,body{overflow-x:clip}
 .pr-v,#hVal,.bperf .bp-grid b{display:block;max-width:100%;min-width:0;white-space:nowrap;overflow:hidden}
 .bperf .bp-main b{min-width:0;max-width:100%;white-space:nowrap;overflow:hidden} .taxrows div{flex-wrap:wrap} .taxrows div>b{margin-left:auto}
@@ -576,7 +575,7 @@ input.f:focus{outline:1px solid var(--accent);border-color:var(--accent)}
           <button type="button" data-r="0" aria-pressed="false">Tot</button>
         </div></div>
       </div>
-      <div class="chartbox" id="chartbox"><canvas id="chart" aria-label="Preu d'ASST en euros amb les teves compres marcades"></canvas><div class="tip" id="tip" style="opacity:0"></div><div class="daynote" id="dayNote" hidden></div><button class="panback" id="panBack" type="button" hidden>Tornar a avui →</button></div>
+      <div class="chartbox" id="chartbox"><canvas id="chart" aria-label="Preu d'ASST en euros amb les teves compres marcades"></canvas><div class="tip" id="tip" style="opacity:0"></div><div class="daynote" id="dayNote" hidden></div></div>
       <div class="legend">
         <span><i class="sw-l"></i>Preu</span><span id="lgAvg"><i class="sw-a"></i>El teu preu mitjà</span><span id="lgBuy"><i class="sw-d"></i>Compres (mida = import)</span><span id="lgSim" hidden><i class="sw-s"></i>Preu suposat</span><span id="lgPc" hidden><i class="sw-a"></i>Tancament anterior</span>
       </div>
@@ -1332,7 +1331,6 @@ function drawChart(T, asc, maxV){
   if(animMode!=='none'){ const cv=$('chart'); cv.classList.remove('reveal'); void cv.offsetWidth; cv.classList.add('reveal'); }
   if(chart){ chart.data=data; chart.options=options; chart.update(animMode==='none'?'none':undefined); }
   else chart=new Chart($('chart'),{data,options,plugins:[touchGate,glowPlugin,candlePlugin,crosshair]});
-  $('panBack').hidden = !(panShift>0.5);
 }
 // ---------- gestures on the chart ----------
 // finger: drag sideways = move back/forward in time; hold still ~½ s = price line and purchase cards (as before); a quick tap still shows what is under it
@@ -1361,7 +1359,6 @@ function hideTip(){ if(!chart) return; chart.setActiveElements([]); chart.toolti
   addEventListener('mousemove',e=>{ if(!gest || !gest.mouse) return; if(!gest.mode && Math.abs(e.clientX-gest.x0)>5){ gest.mode='pan'; cb.classList.add('panning'); hideTip(); }
     if(gest.mode==='pan'){ panBy(e.clientX-gest.lx); } gest.lx=e.clientX; });
   addEventListener('mouseup',()=>{ if(gest && gest.mouse){ gest=null; cb.classList.remove('panning'); } });
-  $('panBack').addEventListener('click',()=>{ haptic(); panShift=0; chartMode='range'; if(lastDraw) drawChart(...lastDraw); });
 }
 let tipT;
 $('chartbox').addEventListener('touchend',()=>{ clearTimeout(tipT);
