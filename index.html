@@ -113,7 +113,9 @@ input.f:focus{outline:2px solid var(--accent);border-color:transparent}
 .seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:2px}
 .seg button{flex:1;min-height:34px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-weight:600;font-size:13px;padding:0 8px}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.15)}
-.chartbox{position:relative;height:240px;touch-action:pan-y}
+.chartbox{position:relative;height:240px;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.chartbox.panning{cursor:grabbing}
+.panback{position:absolute;left:4px;top:4px;z-index:5;font:600 12px/1 'IBM Plex Sans',system-ui,sans-serif;padding:7px 10px;border-radius:999px;border:.8px solid var(--line);background:var(--card,var(--bg));color:var(--accent);cursor:pointer}
 html,body{overflow-x:clip}
 .pr-v,#hVal,.bperf .bp-grid b{display:block;max-width:100%;min-width:0;white-space:nowrap;overflow:hidden}
 .bperf .bp-main b{min-width:0;max-width:100%;white-space:nowrap;overflow:hidden} .taxrows div{flex-wrap:wrap} .taxrows div>b{margin-left:auto}
@@ -574,7 +576,7 @@ input.f:focus{outline:1px solid var(--accent);border-color:var(--accent)}
           <button type="button" data-r="0" aria-pressed="false">Tot</button>
         </div></div>
       </div>
-      <div class="chartbox" id="chartbox"><canvas id="chart" aria-label="Preu d'ASST en euros amb les teves compres marcades"></canvas><div class="tip" id="tip" style="opacity:0"></div><div class="daynote" id="dayNote" hidden></div></div>
+      <div class="chartbox" id="chartbox"><canvas id="chart" aria-label="Preu d'ASST en euros amb les teves compres marcades"></canvas><div class="tip" id="tip" style="opacity:0"></div><div class="daynote" id="dayNote" hidden></div><button class="panback" id="panBack" type="button" hidden>Tornar a avui →</button></div>
       <div class="legend">
         <span><i class="sw-l"></i>Preu</span><span id="lgAvg"><i class="sw-a"></i>El teu preu mitjà</span><span id="lgBuy"><i class="sw-d"></i>Compres (mida = import)</span><span id="lgSim" hidden><i class="sw-s"></i>Preu suposat</span><span id="lgPc" hidden><i class="sw-a"></i>Tancament anterior</span>
       </div>
@@ -1188,10 +1190,12 @@ function externalTip(ctx){
   let y=by - br - h - 12; if(y<minY) y=minY;
   el.style.left=x+'px'; el.style.top=y+'px';
 }
+let panShift=0, panMax=0, lastDraw=null, scrubOn=false, panRaf=0, gest=null;
 function drawChart(T, asc, maxV){
   const animMode = reduced() ? 'none' : chartMode; chartMode = 'none';
   const ink=cssv('--ink'), grid=cssv('--grid'), muted=cssv('--tick'), acc=cssv('--accent'), surf=cssv('--surface'), buyC=cssv('--buy'), ch2=cssv('--chart2');
   const desk=isDesk(), dayMode = range===1;
+  lastDraw=[T, asc, maxV];
   let line, lastX, minX, maxX, bub, vis, pcEur=null, xTick, xIdx=null;
   if(dayMode){
     // 1D: today's session (or the last one) from the prices the app has collected, plus the open and the previous close
@@ -1203,7 +1207,7 @@ function drawChart(T, asc, maxV){
     const o0 = bars.length && bars[0].k===0 ? bars[0].o : (live && live.day===day && live.o>0 ? live.o : null);
     if(o0) line.unshift({x:open,y:o0/fx,usd:o0,t:open,d:day,intra:true,open:true});
     if(live && live.pc>0) pcEur = live.pc/fx;
-    minX=open; maxX=close; lastX=close;
+    minX=open; maxX=close; lastX=close; panMax=0; panShift=0;
     // purchases made on this session's day: no time is stored, so each one sits where the line touched its price (closest tick)
     bub=asc.filter(b=>b.data===day).map(b=>{ const pr=+b.preu; let x=(open+close)/2, bd=Infinity;
       for(const p of line){ const d=Math.abs(p.y-pr); if(d<bd){ bd=d; x=p.x; } }
@@ -1234,6 +1238,8 @@ function drawChart(T, asc, maxV){
     lastX=line.length-1; minX = cut ? Math.max(0, line.findIndex(p=>p.d>=cut)) : 0;
     { const span=Math.max(1,lastX-minX), chartPx=Math.max(200, ($('chartbox').clientWidth||340)-60), maxR=(desk?19:16)+4;
       maxX = lastX + Math.max(range===7?1:0.8, span*maxR/chartPx); }
+    // dragging the chart sideways moves this window back in time (panShift, in points)
+    panMax = minX; panShift = Math.max(0, Math.min(panShift, panMax)); minX -= panShift; maxX -= panShift;
     // each purchase sits on the line: on that day's point (the last trading day if it fell on a closed day); in 1S, on the bar of that day closest to the purchase price
     bub=asc.map(b=>{ let pt=null;
       if(range===7){ const ds=line.filter(p=>p.d===b.data && p.bar); if(ds.length){ let bd=Infinity; for(const p of ds){ const dd=Math.abs(p.y-b.preu); if(dd<bd){ bd=dd; pt=p; } } } }
@@ -1241,10 +1247,10 @@ function drawChart(T, asc, maxV){
       if(!pt) return null;
       return {x:pt.x,y:pt.y,r:(desk?6:5)+(desk?13:11)*Math.sqrt(b.valor/maxV),b,fx:fxOn(T.s,b.data),intra:!!pt.bar}; }).filter(Boolean).sort((a,c)=>c.r-a.r);
     if(range===7) bub=bub.filter(p=>line.some(q=>q.d===p.b.data));
-    vis=line.filter(p=>p.x>=minX).map(p=>p.y).concat(bub.filter(p=>p.x>=minX).map(p=>p.y)); if(T.avg && !(range && range<=7)) vis.push(T.avg); if(simEur!=null) vis.push(simEur);
+    vis=line.filter(p=>p.x>=minX && p.x<=maxX).map(p=>p.y).concat(bub.filter(p=>p.x>=minX && p.x<=maxX).map(p=>p.y)); if(T.avg && !(range && range<=7)) vis.push(T.avg); if(simEur!=null) vis.push(simEur);
     // ticks: the start of each day in 1S, evenly spaced days otherwise
-    const n=line.length-minX, want=desk?8:4, step=Math.max(1,Math.ceil(n/want));
-    xIdx = range===7 ? line.filter((p,i)=>i>=minX && (i===0 || line[i-1].d!==p.d)).map(p=>p.x) : line.filter((p,i)=>i>=minX && (i-minX)%step===0).map(p=>p.x);
+    const i0=Math.ceil(minX), n=Math.max(1,Math.floor(maxX)-i0+1), want=desk?8:4, step=Math.max(1,Math.ceil(n/want));
+    xIdx = range===7 ? line.filter((p,i)=>i>=minX && i<=maxX && (i===0 || line[i-1].d!==p.d)).map(p=>p.x) : line.filter((p,i)=>i>=i0 && i<=maxX && (i-i0)%step===0).map(p=>p.x);
     xTick=v=>{ const p=line[Math.round(v)]; if(!p) return ''; const [,mm,dd]=p.d.split('-'); return `${+dd}/${+mm}`; };
     minX = minX - 0.6;
   }
@@ -1266,7 +1272,7 @@ function drawChart(T, asc, maxV){
         else { const o = prev!=null ? prev : p.y; k={o, h:Math.max(o,p.y), l:Math.min(o,p.y), c:p.y}; }
         k.x=p.x; candles.push(k); prev=p.y; }
     }
-    candles.filter(k=>k.x>=minX).forEach(k=>{ vis.push(k.h, k.l); });
+    candles.filter(k=>k.x>=minX && k.x<=maxX).forEach(k=>{ vis.push(k.h, k.l); });
   }
   { // header: base of the change = previous close (1D) or first point of the period
     const bp = dayMode ? (pcEur ? {eur:pcEur} : (line[0] ? {eur:line[0].y} : null)) : (line.find(p=>p.x>=minX+0.6) || line[0]);
@@ -1308,7 +1314,37 @@ function drawChart(T, asc, maxV){
   };
   if(animMode!=='none'){ const cv=$('chart'); cv.classList.remove('reveal'); void cv.offsetWidth; cv.classList.add('reveal'); }
   if(chart){ chart.data=data; chart.options=options; chart.update(animMode==='none'?'none':undefined); }
-  else chart=new Chart($('chart'),{data,options,plugins:[glowPlugin,candlePlugin,crosshair]});
+  else chart=new Chart($('chart'),{data,options,plugins:[touchGate,glowPlugin,candlePlugin,crosshair]});
+  $('panBack').hidden = !(panShift>0.5);
+}
+// ---------- gestures on the chart ----------
+// finger: drag sideways = move back/forward in time; hold still ~½ s = price line and purchase cards (as before); a quick tap still shows what is under it
+// mouse: hover = price line; click and drag = move in time
+const LONGPRESS=450;
+const touchGate={id:'touchGate', beforeEvent(c,args){ const t=args.event.type; if((t==='touchstart'||t==='touchmove') && !scrubOn) return false; if(gest && gest.mode==='pan') return false; }};
+function panBy(px){ if(!chart || !lastDraw) return; const xs=chart.scales.x, ca=chart.chartArea; const per=(xs.max-xs.min)/Math.max(1,ca.right-ca.left);
+  panShift += px*per; panShift=Math.max(0,Math.min(panShift,panMax));
+  if(!panRaf) panRaf=requestAnimationFrame(()=>{ panRaf=0; drawChart(...lastDraw); }); }
+function hideTip(){ if(!chart) return; chart.setActiveElements([]); chart.tooltip.setActiveElements([],{x:0,y:0}); chart.update('none'); $('tip').style.opacity=0; if(headDef) paintHead(headDef); }
+{ const cb=$('chartbox');
+  cb.addEventListener('touchstart',e=>{ if(e.touches.length!==1){ gest=null; return; } const t=e.touches[0]; scrubOn=false;
+    gest={x0:t.clientX,y0:t.clientY,lx:t.clientX,mode:null,timer:setTimeout(()=>{ if(gest && !gest.mode){ gest.mode='scrub'; scrubOn=true; haptic(12);
+      // show the line right where the finger is resting
+      $('chart').dispatchEvent(new MouseEvent('mousemove',{clientX:gest.lx,clientY:gest.y0,bubbles:true})); } }, LONGPRESS)}; },{passive:true});
+  cb.addEventListener('touchmove',e=>{ if(!gest) return; const t=e.touches[0], dx=t.clientX-gest.x0, dy=t.clientY-gest.y0;
+    if(!gest.mode){ if(Math.abs(dx)>8 && Math.abs(dx)>Math.abs(dy)){ gest.mode='pan'; clearTimeout(gest.timer); hideTip(); }
+      else if(Math.abs(dy)>8){ clearTimeout(gest.timer); gest.mode='scroll'; } }
+    if(gest.mode==='pan'){ e.preventDefault(); panBy(t.clientX-gest.lx); }
+    else if(gest.mode==='scrub'){ e.preventDefault(); }
+    gest.lx=t.clientX; },{passive:false});
+  const endT=()=>{ if(gest) clearTimeout(gest.timer); gest=null; scrubOn=false; };
+  cb.addEventListener('touchend',endT); cb.addEventListener('touchcancel',endT);
+  // mouse drag
+  cb.addEventListener('mousedown',e=>{ if(e.button!==0) return; gest={x0:e.clientX,lx:e.clientX,mode:null,mouse:true}; });
+  addEventListener('mousemove',e=>{ if(!gest || !gest.mouse) return; if(!gest.mode && Math.abs(e.clientX-gest.x0)>5){ gest.mode='pan'; cb.classList.add('panning'); hideTip(); }
+    if(gest.mode==='pan'){ panBy(e.clientX-gest.lx); } gest.lx=e.clientX; });
+  addEventListener('mouseup',()=>{ if(gest && gest.mouse){ gest=null; cb.classList.remove('panning'); } });
+  $('panBack').addEventListener('click',()=>{ haptic(); panShift=0; chartMode='range'; if(lastDraw) drawChart(...lastDraw); });
 }
 let tipT;
 $('chartbox').addEventListener('touchend',()=>{ clearTimeout(tipT);
@@ -1316,7 +1352,7 @@ $('chartbox').addEventListener('touchend',()=>{ clearTimeout(tipT);
   const onBubble = $('tip').style.opacity==='1';
   tipT=setTimeout(()=>{ if(chart){ chart.setActiveElements([]); chart.tooltip.setActiveElements([],{x:0,y:0}); chart.update('none'); } $('tip').style.opacity=0; if(headDef) paintHead(headDef); }, onBubble?2500:250); });
 $('chartbox').addEventListener('mouseleave',()=>{ if(headDef) paintHead(headDef); });
-document.querySelectorAll('#rng button').forEach(b=>b.addEventListener('click',()=>{ haptic(); range=+b.dataset.r; chartMode='range'; document.querySelectorAll('#rng button').forEach(x=>x.setAttribute('aria-pressed',x===b)); render(); }));
+document.querySelectorAll('#rng button').forEach(b=>b.addEventListener('click',()=>{ haptic(); range=+b.dataset.r; chartMode='range'; panShift=0; document.querySelectorAll('#rng button').forEach(x=>x.setAttribute('aria-pressed',x===b)); render(); }));
 let rzT; addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ render(); placeThumbs(); placeInd(); fitAll(); },200); });
 
 // ---------- BTC vs ASST ----------
