@@ -609,6 +609,26 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
 .toast{background:var(--pop);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--line2);border-radius:12px;font-family:var(--sans);font-size:13px}
 .loading .sk{background:linear-gradient(90deg,rgba(255,255,255,.03) 0%,rgba(255,255,255,.07) 40%,rgba(255,255,255,.03) 80%);background-size:300% 100%}
 :root:not([data-theme="dark"]) .loading .sk{background:linear-gradient(90deg,#ece9e1 0%,#f6f4ef 40%,#ece9e1 80%);background-size:300% 100%}
+/* ---- compacte: caselles més petites i barra de baix amb marge igual al voltant de cada icona ---- */
+.tiles{gap:8px;margin-top:10px}
+.tile{padding:9px 12px;gap:1px;border-radius:12px}
+.tile .lbl{font-size:10px;letter-spacing:.9px}
+.tile .v{font-size:16px}
+.tile .n{font-size:10.5px}
+.hero .big{font-size:26px}
+.hero{gap:0}
+.card{padding:12px;border-radius:16px}
+.bcard{padding:10px 12px;border-radius:12px}
+.ibtn{width:36px;height:36px;border-radius:9px}
+.ibtn svg{width:18px;height:18px}
+@media (min-width:900px){ .tiles{gap:10px;margin:0 0 16px} .tile{padding:11px 14px} .tile .v{font-size:18px} .chartcard{padding:16px 18px} .card{border-radius:18px} }
+@media (max-width:360px){ .iconbtns .ibtn{width:34px;height:34px;min-width:34px} }
+/* bottom bar: the frame hugs each button with the same 6px on every side */
+.tabbar{padding:6px 6px calc(6px + var(--safe-b));align-items:center}
+.tabbar button{min-width:0;min-height:0;padding:6px 12px;gap:3px;border-radius:12px;line-height:1.1}
+.tabbar svg{width:20px;height:20px}
+.tabbar button[aria-current="page"] svg{transform:none}
+.tabbar .ind{top:0;height:0;border-radius:12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1603,7 +1623,7 @@ document.querySelectorAll('#pageNav button').forEach(b=>b.addEventListener('clic
 // ---------- tabs (phone) ----------
 const TABS=['vInici','vCompres','vBtc','vSim'];
 function placeInd(){ const a=document.querySelector('#tabbar button[aria-current="page"]'), ind=$('tabInd'); if(!a||!ind) return;
-  ind.style.width=a.offsetWidth+'px'; ind.style.transform=`translateX(${a.offsetLeft}px)`; }
+  ind.style.width=a.offsetWidth+'px'; ind.style.height=a.offsetHeight+'px'; ind.style.top=a.offsetTop+'px'; ind.style.transform=`translateX(${a.offsetLeft}px)`; }
 document.querySelectorAll('#tabbar button').forEach(b=>b.addEventListener('click',()=>{
   const cur=document.querySelector('.view.on'), from=TABS.indexOf(cur?cur.id:'vInici'), to=TABS.indexOf(b.dataset.v);
   if(from===to){ scrollTo({top:0,behavior:'smooth'}); return; }
