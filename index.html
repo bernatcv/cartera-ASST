@@ -650,6 +650,14 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
   .toast{bottom:calc(84px + var(--tabbar-gap) + var(--safe-b))}
 }
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ .tabbar{background:var(--bg)} }
+/* ---- VIDRE també a les finestres flotants (fitxa de compra, valors de les gràfiques, avisos): com la barra de baix, però més opac per llegir bé ---- */
+:root .tip,:root .toast{background:linear-gradient(180deg,var(--glass-hi),transparent 26%,transparent 78%,var(--glass-edge)),var(--tipglass);
+  -webkit-backdrop-filter:blur(18px) saturate(190%) brightness(1.04);backdrop-filter:blur(18px) saturate(190%) brightness(1.04);
+  border:.8px solid var(--glass-edge);border-radius:14px;
+  box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 var(--glass-edge),inset 0 0 0 1.5px var(--glass-edge),inset 0 8px 12px -10px var(--glass-hi),0 14px 34px -14px rgba(0,0,0,.5)}
+:root .toast{color:var(--ink)}
+:root{--tipglass:color-mix(in srgb,var(--surface) 70%,transparent)} :root[data-theme="dark"]{--tipglass:color-mix(in srgb,var(--surface) 84%,transparent)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ :root .tip,:root .toast{background:var(--surface)} }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
