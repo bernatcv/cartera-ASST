@@ -114,7 +114,8 @@ input.f:focus{outline:2px solid var(--accent);border-color:transparent}
 .seg button{flex:1;min-height:34px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-weight:600;font-size:13px;padding:0 8px}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.15)}
 .chartbox{position:relative;height:240px;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.chartbox.panning{cursor:grabbing}
+.chartbox.panning,.btcbox.panning{cursor:grabbing}
+.btcbox{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{overflow-x:clip}
 .pr-v,#hVal,.bperf .bp-grid b{display:block;max-width:100%;min-width:0;white-space:nowrap;overflow:hidden}
 .bperf .bp-main b{min-width:0;max-width:100%;white-space:nowrap;overflow:hidden} .taxrows div{flex-wrap:wrap} .taxrows div>b{margin-left:auto}
@@ -1514,6 +1515,7 @@ let rzT; addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{
 
 // ---------- BTC vs ASST ----------
 const BTC_EMB = [["2026-08-13",55006],["2026-08-14",54469],["2026-08-15",54515],["2026-08-16",54303],["2026-08-17",55662],["2026-08-18",55888],["2026-08-19",59331],["2026-08-20",62505],["2026-08-21",66974],["2026-08-22",65787],["2026-08-23",66512],["2026-08-24",67697],["2026-08-25",67247],["2026-08-26",67782],["2026-08-27",68911],["2026-08-28",67190],["2026-08-29",67582],["2026-08-30",67018],["2026-08-31",67629],["2026-09-01",66783],["2026-09-02",66736],["2026-09-03",69874],["2026-09-04",68648],["2026-09-05",68789],["2026-09-06",69179],["2026-09-07",68038],["2026-09-08",67495],["2026-09-09",67318],["2026-09-10",65951],["2026-09-11",66588],["2026-09-12",66666],["2026-09-13",66264],["2026-09-14",67678],["2026-09-15",65527],["2026-09-16",66409],["2026-09-17",66551],["2026-09-18",70332],["2026-09-19",70645],["2026-09-20",70698],["2026-09-21",75538],["2026-09-22",75259],["2026-09-23",74157],["2026-09-24",74202],["2026-09-25",73841],["2026-09-26",74158],["2026-09-27",74226],["2026-09-28",73429],["2026-09-29",73750],["2026-09-30",73778],["2026-10-01",75400],["2026-10-02",75144],["2026-10-03",75350],["2026-10-04",76859],["2026-10-05",76463],["2026-10-06",76015],["2026-10-07",74369],["2026-10-08",72873],["2026-10-09",73743],["2026-10-10",74059],["2026-10-11",74701],["2026-10-12",73269],["2026-10-13",74206],["2026-10-14",72921],["2026-10-15",73252],["2026-10-16",72545],["2026-10-17",72479],["2026-10-18",73072],["2026-10-19",72999],["2026-10-20",73869],["2026-10-21",74818],["2026-10-22",72469],["2026-10-23",72434],["2026-10-24",72159],["2026-10-25",71354],["2026-10-26",71601],["2026-10-27",72599],["2026-10-28",72861],["2026-10-29",69581],["2026-10-30",69236],["2026-10-31",69427],["2026-11-01",70171],["2026-11-02",68546],["2026-11-03",69042],["2026-11-04",71612],["2026-11-05",67702],["2026-11-06",67981],["2026-11-07",68021],["2026-11-08",67066],["2026-11-09",67091],["2026-11-10",66008],["2026-11-11",66659],["2026-11-12",64614]];   // Alpha Vantage, BTC/EUR daily close (fallback until the app downloads the full history)
+let btcPan = 0, btcPanMax = 0, btcScrub = false, btcGest = null, btcRaf = 0;
 let btcHist = null, btcLive = null, btcRange = 90, btcChart = null, btcAnim = true, ampRatio = null, ampDate = null, btcBusy = false;
 function btcRows(){ if(btcHist) return btcHist; try{ const c=JSON.parse(localStorage.getItem('btcHist')||'null'); if(c && c.rows) { btcHist=c.rows; return btcHist; } }catch(e){} return BTC_EMB; }
 async function loadBtcHist(force){
@@ -1556,10 +1558,14 @@ function renderBtc(){
   const firstCommon = adays[0] > bdays[0] ? adays[0] : bdays[0];
   const lastDay = bdays[bdays.length-1] > adays[adays.length-1] ? bdays[bdays.length-1] : adays[adays.length-1];
   const startLimit = btcRange ? new Date(Date.parse(lastDay+'T12:00:00Z') - btcRange*DAY).toISOString().slice(0,10) : firstCommon;
-  const start = startLimit < firstCommon ? firstCommon : startLimit;
-  const allDays=[...new Set([...bdays, ...adays])].filter(d=>d>=start).sort();
-  let la=null, lb=null; for(const d of adays){ if(d<=start) la=am.get(d); } for(const d of bdays){ if(d<=start) lb=bm.get(d); }
-  const pts=[]; for(const d of allDays){ if(am.has(d)) la=am.get(d); if(bm.has(d)) lb=bm.get(d); if(la && lb) pts.push({d, a:la, b:lb}); }
+  // the whole shared history (weekdays only), then the window of the chosen period; dragging the chart moves that window back in time
+  const allDays=[...new Set([...bdays, ...adays])].filter(d=>d>=firstCommon).sort();
+  let la=null, lb=null; for(const d of adays){ if(d<=firstCommon) la=am.get(d); } for(const d of bdays){ if(d<=firstCommon) lb=bm.get(d); }
+  const full=[]; for(const d of allDays){ if(am.has(d)) la=am.get(d); if(bm.has(d)) lb=bm.get(d); const w=new Date(d+'T12:00:00Z').getUTCDay(); if(la && lb && w!==0 && w!==6) full.push({d, a:la, b:lb}); }
+  if(full.length<2) return;
+  const count = btcRange ? Math.max(2, full.filter(p=>p.d>=startLimit).length) : full.length;
+  btcPanMax = Math.max(0, full.length-count); btcPan = Math.max(0, Math.min(btcPan, btcPanMax));
+  const endI = full.length-1-Math.round(btcPan), pts = full.slice(Math.max(0,endI-count+1), endI+1);
   if(pts.length<2) return;
   const a0=pts[0].a, b0=pts[0].b, aN=pts[pts.length-1].a, bN=pts[pts.length-1].b, ra=aN/a0-1, rb=bN/b0-1;
   const sub=`des del ${fds(pts[0].d)}`;
@@ -1613,10 +1619,34 @@ function drawBtc(pts, a0, b0){
   };
   if(anim){ const cv=$('btcChart'); cv.classList.remove('reveal'); void cv.offsetWidth; cv.classList.add('reveal'); }
   if(btcChart){ btcChart.data=data; btcChart.options=options; btcChart.update(anim?undefined:'none'); }
-  else btcChart=new Chart($('btcChart'),{type:'line',data,options,plugins:[btcCross]});
+  else btcChart=new Chart($('btcChart'),{type:'line',data,options,plugins:[btcGate,btcCross]});
+}
+// ---------- gestures on the BTC vs ASST chart (same as the main chart) ----------
+// finger: drag sideways = move back/forward in time; hold still ~½ s = line and values; mouse: hover = values, click and drag = move
+const btcGate={id:'btcGate', beforeEvent(c,args){ const t=args.event.type; if((t==='touchstart'||t==='touchmove') && !btcScrub) return false; if(btcGest && btcGest.mode==='pan') return false; }};
+function btcPanBy(px){ if(!btcChart) return; const ca=btcChart.chartArea, xs=btcChart.scales.x; const per=(xs.max-xs.min)/Math.max(1,ca.right-ca.left);
+  btcPan=Math.max(0,Math.min(btcPan+px*per,btcPanMax));
+  if(!btcRaf) btcRaf=requestAnimationFrame(()=>{ btcRaf=0; btcAnim=false; renderBtc(); }); }
+function btcHideTip(){ if(!btcChart) return; btcChart.setActiveElements([]); btcChart.tooltip.setActiveElements([],{x:0,y:0}); btcChart.update('none'); $('btcTip').style.opacity=0; }
+{ const cb=$('btcbox');
+  cb.addEventListener('touchstart',e=>{ if(e.touches.length!==1){ btcGest=null; return; } const t=e.touches[0]; btcScrub=false;
+    btcGest={x0:t.clientX,y0:t.clientY,lx:t.clientX,mode:null,timer:setTimeout(()=>{ if(btcGest && !btcGest.mode){ btcGest.mode='scrub'; btcScrub=true; haptic(12);
+      $('btcChart').dispatchEvent(new MouseEvent('mousemove',{clientX:btcGest.lx,clientY:btcGest.y0,bubbles:true})); } }, LONGPRESS)}; },{passive:true});
+  cb.addEventListener('touchmove',e=>{ if(!btcGest) return; const t=e.touches[0], dx=t.clientX-btcGest.x0, dy=t.clientY-btcGest.y0;
+    if(!btcGest.mode){ if(Math.abs(dx)>8 && Math.abs(dx)>Math.abs(dy)){ btcGest.mode='pan'; clearTimeout(btcGest.timer); btcHideTip(); }
+      else if(Math.abs(dy)>8){ clearTimeout(btcGest.timer); btcGest.mode='scroll'; } }
+    if(btcGest.mode==='pan'){ e.preventDefault(); btcPanBy(t.clientX-btcGest.lx); }
+    else if(btcGest.mode==='scrub'){ e.preventDefault(); }
+    btcGest.lx=t.clientX; },{passive:false});
+  const endT=()=>{ if(btcGest) clearTimeout(btcGest.timer); btcGest=null; btcScrub=false; };
+  cb.addEventListener('touchend',endT); cb.addEventListener('touchcancel',endT);
+  cb.addEventListener('mousedown',e=>{ if(e.button!==0) return; btcGest={x0:e.clientX,lx:e.clientX,mode:null,mouse:true}; });
+  addEventListener('mousemove',e=>{ if(!btcGest || !btcGest.mouse) return; if(!btcGest.mode && Math.abs(e.clientX-btcGest.x0)>5){ btcGest.mode='pan'; cb.classList.add('panning'); btcHideTip(); }
+    if(btcGest.mode==='pan') btcPanBy(e.clientX-btcGest.lx); btcGest.lx=e.clientX; });
+  addEventListener('mouseup',()=>{ if(btcGest && btcGest.mouse){ btcGest=null; cb.classList.remove('panning'); } });
 }
 $('btcbox').addEventListener('touchend',()=>setTimeout(()=>{ if(btcChart){ btcChart.setActiveElements([]); btcChart.tooltip.setActiveElements([],{x:0,y:0}); btcChart.update('none'); $('btcTip').style.opacity=0; } },2500));
-document.querySelectorAll('#bRng button').forEach(b=>b.addEventListener('click',()=>{ haptic(); btcRange=+b.dataset.r; btcAnim=true; document.querySelectorAll('#bRng button').forEach(x=>x.setAttribute('aria-pressed',x===b)); renderBtc(); }));
+document.querySelectorAll('#bRng button').forEach(b=>b.addEventListener('click',()=>{ haptic(); btcRange=+b.dataset.r; btcPan=0; btcAnim=true; document.querySelectorAll('#bRng button').forEach(x=>x.setAttribute('aria-pressed',x===b)); renderBtc(); }));
 // amplification ratio (typed by hand, saved to the account)
 function showAmp(){ $('ampVal').value = ampRatio!=null ? ampRatio : ''; if(typeof renderBtc==='function') try{ renderBtc(); }catch(e){} $('ampDate').textContent = ampDate ? `Dada de Strive actualitzada el ${fd(ampDate)}.` : 'Escriu la dada que surt a la web de Strive. Es guarda al teu compte.'; }
 let ampT; $('ampVal').addEventListener('input',()=>{ clearTimeout(ampT); ampT=setTimeout(saveAmp,900); });
