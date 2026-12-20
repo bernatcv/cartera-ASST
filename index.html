@@ -629,6 +629,25 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
 .tabbar svg{width:20px;height:20px}
 .tabbar button[aria-current="page"] svg{transform:none}
 .tabbar .ind{top:0;height:0;border-radius:12px}
+/* ---- VIDRE: barra inferior flotant en forma de càpsula, molt transparent, amb la vora il·luminada (igual que l'app d'entrenos) ---- */
+:root{--glass-blur-s:4px;--glass-sat:190%;--tabbar-gap:10px;
+  --glass-clear:color-mix(in srgb,var(--surface) 18%,transparent);--glass-hi:color-mix(in srgb,#ffffff 85%,transparent);--glass-edge:color-mix(in srgb,var(--ink) 10%,transparent)}
+:root[data-theme="dark"]{--glass-clear:color-mix(in srgb,var(--surface) 14%,transparent);--glass-hi:color-mix(in srgb,var(--ink) 24%,transparent);--glass-edge:color-mix(in srgb,var(--ink) 9%,transparent)}
+@media (max-width:899px){
+  .tabbar{left:var(--tabbar-gap);right:var(--tabbar-gap);bottom:calc(var(--tabbar-gap) + var(--safe-b));padding:6px;border-radius:999px;
+    -webkit-backdrop-filter:blur(var(--glass-blur-s)) saturate(var(--glass-sat)) brightness(1.04);backdrop-filter:blur(var(--glass-blur-s)) saturate(var(--glass-sat)) brightness(1.04);
+    background:linear-gradient(180deg,var(--glass-hi),transparent 28%,transparent 75%,var(--glass-edge)),var(--glass-clear);
+    border:.8px solid var(--glass-edge);border-top:.8px solid var(--glass-edge);
+    box-shadow:inset 0 1px 0 var(--glass-hi),inset 0 -1px 0 var(--glass-edge),inset 0 0 0 1.5px var(--glass-edge),inset 0 8px 12px -10px var(--glass-hi),0 14px 34px -14px rgba(0,0,0,.5)}
+  /* with such clear glass, labels and icons get a soft halo so they read over anything */
+  .tabbar button{text-shadow:0 0 6px var(--bg),0 0 2px var(--bg)}
+  .tabbar button svg{filter:drop-shadow(0 0 3px var(--bg))}
+  .tabbar .ind,.tabbar button{border-radius:999px}
+  .tabbar .ind{box-shadow:inset 0 .8px 0 var(--glass-hi)}
+  .app{padding-bottom:calc(84px + var(--tabbar-gap) + var(--safe-b))}
+  .toast{bottom:calc(84px + var(--tabbar-gap) + var(--safe-b))}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ .tabbar{background:var(--bg)} }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
