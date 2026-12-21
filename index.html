@@ -658,6 +658,30 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
 :root .toast{color:var(--ink)}
 :root{--tipglass:color-mix(in srgb,var(--surface) 70%,transparent)} :root[data-theme="dark"]{--tipglass:color-mix(in srgb,var(--surface) 84%,transparent)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){ :root .tip,:root .toast{background:var(--surface)} }
+/* ---- OBJECTIUS ---- */
+@media (min-width:900px){ #vObj{display:none} body.pg-obj #vObj{display:block} body.pg-obj #vInici, body.pg-obj .desk, body.pg-obj #vBtc{display:none} .ogrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start} }
+.objhead{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 12px;gap:12px}
+.objt{font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:-.01em;margin:0}
+.objt em{font-style:normal;color:var(--accent)}
+.ocard{display:grid;gap:6px;margin-bottom:10px}
+.orow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px}
+.otitle{font-family:var(--display);font-weight:600;font-size:16px}
+.pbar{height:6px;border-radius:99px;background:var(--panel2);overflow:hidden;margin:4px 0 2px}
+.pbar i{display:block;height:100%;width:0;border-radius:99px;background:var(--grad,var(--accent));transition:width .6s var(--ease)}
+.pbar i.over{background:var(--bad)}
+.tiles.o2{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
+.ostate{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--ink2)}
+.olist{list-style:none;margin:0;padding:0}
+.olist li{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:.8px solid var(--line);font-size:13px;line-height:1.35}
+.olist li:first-child{border-top:0}
+.olist .oic{flex:none;width:18px;height:18px;color:var(--muted)} .olist .oic svg{width:18px;height:18px;display:block}
+.olist .otx{flex:1;min-width:0}
+.olist li.ok .oic{color:var(--good)} .olist li.warn .oic,.olist li.warn .tk{color:var(--accent)}
+.olist li.chk{cursor:pointer} .olist li.chk.on .oic{color:var(--accent)} .olist li.chk.on .otx{color:var(--ink)}
+.pill.warn{color:var(--accent)}
+#objSheet .fgrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+/* five tabs on the phone */
+@media (max-width:899px){ :root .tabbar button{flex:1 1 0;min-width:0;padding:6px 4px;font-size:10px;white-space:nowrap} }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -681,7 +705,7 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
 <div class="app loading" id="appView" hidden>
   <div class="top">
     <div class="brand"><h1><span class="m-title" id="pgTitle"><em>Cartera</em> ASST</span></h1><span class="tk" id="pgTk">Nasdaq: ASST</span>
-      <div class="seg pagenav" role="group" aria-label="Pàgina" id="pageNav"><button type="button" data-p="cartera" aria-pressed="true">Cartera</button><button type="button" data-p="btc" aria-pressed="false">BTC vs ASST</button></div></div>
+      <div class="seg pagenav" role="group" aria-label="Pàgina" id="pageNav"><button type="button" data-p="cartera" aria-pressed="true">Cartera</button><button type="button" data-p="btc" aria-pressed="false">BTC vs ASST</button><button type="button" data-p="obj" aria-pressed="false">Objectius</button></div></div>
     <div class="iconbtns">
       <button class="ibtn" type="button" id="themeBtn" aria-label="Canvia el tema"></button>
       <button class="ibtn" type="button" id="updBtn" aria-label="Actualitza el preu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 4v5h-5"/></svg></button>
@@ -852,6 +876,45 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
     </div>
   </section>
 
+  <!-- OBJECTIUS -->
+  <section class="view" id="vObj" aria-label="Objectius">
+    <div class="objhead"><div><h2 class="objt"><em>Els meus</em> objectius</h2><span class="tk" id="oRev">–</span></div>
+      <button class="ibtn" type="button" id="objEdit" aria-label="Edita els objectius"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div>
+    <div class="ogrid">
+      <div class="card ocard">
+        <span class="caps">Objectiu principal</span>
+        <div class="orow"><b class="otitle" id="oGoalT">–</b><span class="tk" id="oGoalD">–</span></div>
+        <div class="pbar"><i id="oGoalBar"></i></div>
+        <div class="orow"><span class="tk" id="oGoalP">–</span><span class="tk" id="oGoalR">–</span></div>
+        <div class="tiles o2">
+          <div class="tile"><span class="lbl">Preu mitjà</span><span class="v" id="oAvg">–</span><span class="n" id="oAvgN">–</span></div>
+          <div class="tile"><span class="lbl">Al ritme actual</span><span class="v" id="oEta">–</span><span class="n" id="oEtaN">–</span></div>
+        </div>
+      </div>
+      <div class="card ocard">
+        <span class="caps">Límits de diners</span>
+        <div class="orow"><span>Aquest mes</span><span class="tk" id="oMonth">–</span></div>
+        <div class="pbar"><i id="oMonthBar"></i></div>
+        <div class="orow" style="margin-top:10px"><span>Total a ASST</span><span class="tk" id="oTotal">–</span></div>
+        <div class="pbar"><i id="oTotalBar"></i></div>
+        <div class="orow" style="margin-top:8px"><span class="tk" id="oReserve">–</span></div>
+      </div>
+      <div class="card ocard">
+        <div class="orow"><span class="caps">Regles de compra</span><span class="pill" id="oState">–</span></div>
+        <div class="tiles o2">
+          <div class="tile"><span class="lbl">Des de l'última</span><span class="v" id="oChg">–</span><span class="n" id="oChgN">–</span></div>
+          <div class="tile"><span class="lbl">Dies sense comprar</span><span class="v" id="oDays">–</span><span class="n" id="oDaysN">–</span></div>
+        </div>
+        <p class="ostate" id="oAdvice" role="status"></p>
+        <ul class="olist" id="oRules"></ul>
+      </div>
+      <div class="card ocard">
+        <span class="caps">Quan parar o revisar</span>
+        <ul class="olist" id="oStops"></ul>
+      </div>
+    </div>
+  </section>
+
   <p class="muted" style="font-size:12px;margin:24px 8px 0">Bitcoin: Alpha Vantage (històric diari en euros) i Finnhub / Alpha Vantage (preu del moment). Preu d'ASST en directe: <a href="https://finnhub.io/" style="color:inherit">Finnhub</a>. Tancaments: <a href="https://www.alphavantage.co/" style="color:inherit">Alpha Vantage</a> (des del 12/11/2026) i Yahoo Finance / Stoculator (abans), convertits a euros amb el canvi EUR/USD de cada dia.</p>
 </div>
 
@@ -861,6 +924,7 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
   <button type="button" data-v="vCompres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>Compres</button>
   <button type="button" data-v="vBtc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 3 4-6 5 4"/><path d="M3 7l5 3 4-4 4 5 5-3" opacity=".5"/></svg>BTC vs ASST</button>
   <button type="button" data-v="vSim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Simulador</button>
+  <button type="button" data-v="vObj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Objectius</button>
 </nav>
 
 <!-- ============ SHEETS ============ -->
@@ -899,6 +963,40 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
   <div class="msg" id="setMsg" role="status"></div>
 </form>
 
+
+<form class="sheet" id="objSheet" hidden autocomplete="off" aria-labelledby="objTitle">
+  <span class="grab"></span>
+  <div class="sheethead"><h3 id="objTitle">Edita els objectius</h3><button class="btn ghost" type="button" data-close style="min-height:40px">Tanca</button></div>
+  <div class="lbl">Objectiu principal</div>
+  <div class="fgrid">
+    <label class="f" for="oiShares">Accions a tenir<input class="f num" id="oiShares" type="number" min="1" step="1" inputmode="numeric"></label>
+    <label class="f" for="oiDate">Data límit<input class="f" id="oiDate" type="month"></label>
+    <label class="f" for="oiAvg">Preu mitjà objectiu (€)<input class="f num" id="oiAvg" type="number" min="0" step="0.01" inputmode="decimal"></label>
+    <label class="f" for="oiWeekly">Inversió setmanal (€)<input class="f num" id="oiWeekly" type="number" min="0" step="1" inputmode="decimal"></label>
+  </div>
+  <div class="lbl">Límits de diners</div>
+  <div class="fgrid">
+    <label class="f" for="oiMonth">Màxim al mes (€)<input class="f num" id="oiMonth" type="number" min="0" step="1" inputmode="decimal"></label>
+    <label class="f" for="oiTotal">Topall total a ASST (€)<input class="f num" id="oiTotal" type="number" min="0" step="1" inputmode="decimal"></label>
+  </div>
+  <label class="f" for="oiReserve">Reserva que no toco mai<input class="f" id="oiReserve" type="text" maxlength="80"></label>
+  <div class="lbl">Regles de compra</div>
+  <div class="fgrid">
+    <label class="f" for="oiDrop">Comprar si baixa (%)<input class="f num" id="oiDrop" type="number" min="0" max="90" step="0.5" inputmode="decimal"></label>
+    <label class="f" for="oiDays">Comprar igualment després de (dies)<input class="f num" id="oiDays" type="number" min="1" step="1" inputmode="numeric"></label>
+    <label class="f" for="oiAmount">Import per compra (€)<input class="f num" id="oiAmount" type="number" min="0" step="1" inputmode="decimal"></label>
+    <label class="f" for="oiDouble">El doble si baixa (%)<input class="f num" id="oiDouble" type="number" min="0" max="90" step="0.5" inputmode="decimal"></label>
+    <label class="f" for="oiRise">No comprar si ha pujat en 5 dies (%)<input class="f num" id="oiRise" type="number" min="0" step="0.5" inputmode="decimal"></label>
+  </div>
+  <div class="lbl">Quan parar o revisar</div>
+  <div class="fgrid">
+    <label class="f" for="oiSata">Avís si SATA és per sota de ($)<input class="f num" id="oiSata" type="number" min="0" step="0.5" inputmode="decimal"></label>
+    <label class="f" for="oiPct">Màxim d'ASST al meu patrimoni (%)<input class="f num" id="oiPct" type="number" min="0" max="100" step="1" inputmode="decimal"></label>
+    <label class="f" for="oiWealth">El meu patrimoni total (€)<input class="f num" id="oiWealth" type="number" min="0" step="100" inputmode="decimal" placeholder="opcional"></label>
+  </div>
+  <div class="actions"><button class="btn" type="submit">Desa</button></div>
+  <div class="msg" id="objMsg" role="status"></div>
+</form>
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -1147,6 +1245,7 @@ function render(){
   renderSim(T);
   drawChart(T, asc, maxV);
   renderBtc();
+  renderObj();
   requestAnimationFrame(fitAll);
 }
 
@@ -1668,18 +1767,117 @@ async function saveAmp(){
   if(error){ toast(/amp_/.test(error.message) ? "Falta afegir les columnes de l'amplification ratio a Supabase (mira les instruccions)." : "No s'ha pogut desar: "+error.message); return; }
   ampRatio=v; ampDate=d; showAmp(); haptic(); toast('Amplification ratio desada.');
 }
+
+// ---------- OBJECTIUS: goals, money limits, buying rules and stop signals, checked against the real data ----------
+const OBJ_DEF = {goalShares:1500, goalDate:'2027-12', goalAvg:10, weekly:150, monthMax:650, totalMax:15000, reserve:'3 mesos de despeses',
+  drop:8, maxDays:21, amount:150, double:20, noRise:15, sataMin:70, maxPct:20, wealth:null, rev:null,
+  checks:{btcps:false, impago:false}};
+let OBJ = {...OBJ_DEF, checks:{...OBJ_DEF.checks}}, sataQ = null, sataT = 0;
+function loadObjLocal(){ try{ const o=JSON.parse(localStorage.getItem('objectius')||'null'); if(o) OBJ={...OBJ_DEF,...o,checks:{...OBJ_DEF.checks,...(o.checks||{})}}; }catch(e){} }
+function setObjFromRow(o){ if(o && typeof o==='object') OBJ={...OBJ_DEF,...o,checks:{...OBJ_DEF.checks,...(o.checks||{})}}; }
+async function saveObj(quiet){
+  OBJ.rev = today(); try{ localStorage.setItem('objectius', JSON.stringify(OBJ)); }catch(e){}
+  if(!user) return true;
+  const {error}=await sb.from('config').upsert({user_id:user.id, objectius:OBJ});
+  if(error){ if(!quiet) toast(/objectius/.test(error.message) ? "Desat en aquest dispositiu. Per guardar-ho al compte, falta la columna objectius a Supabase." : "No s'ha pogut desar al compte: "+error.message); return false; }
+  return true;
+}
+function objVisible(){ return isDesk() ? document.body.classList.contains('pg-obj') : $('vObj').classList.contains('on'); }
+async function refreshSata(){
+  if(!fhKey || Date.now()-sataT < 10*60e3) return; sataT=Date.now();
+  try{ const r=await fetch('https://finnhub.io/api/v1/quote?'+new URLSearchParams({symbol:'SATA', token:fhKey}), {cache:'no-store', signal:AbortSignal.timeout(10000)});
+    const q=await r.json(); if(q && q.c>0){ sataQ={c:q.c, t:q.t*1000}; renderObj(); } }catch(e){}
+}
+function openObj(){ renderObj(); refreshSata(); }
+const monthLbl = ym => { const [y,m]=ym.split('-'); return new Intl.DateTimeFormat('ca-ES',{month:'short',year:'numeric'}).format(new Date(+y,+m-1,1)); };
+function renderObj(){
+  if(!objVisible()) return; const T=totals(); if(!T || !T.cur) return; const O=OBJ;
+  const setBar=(id,f,over)=>{ const el=$(id); el.style.width=Math.max(0,Math.min(100,f*100))+'%'; el.classList.toggle('over',!!over); };
+  $('oRev').textContent = O.rev ? `Revisat el ${fd(O.rev)}` : 'Valors d\'exemple: toca el llapis per posar els teus';
+  // main goal
+  const sh=T.sh, gs=+O.goalShares||0, gp = gs? sh/gs : 0;
+  $('oGoalT').textContent = `Arribar a ${new Intl.NumberFormat('ca-ES').format(gs)} accions`;
+  $('oGoalD').textContent = O.goalDate ? monthLbl(O.goalDate) : '';
+  setBar('oGoalBar', gp);
+  $('oGoalP').textContent = `${new Intl.NumberFormat('ca-ES',{maximumFractionDigits:0}).format(sh)} / ${new Intl.NumberFormat('ca-ES').format(gs)} · ${Math.round(gp*100)} %`;
+  $('oGoalR').textContent = gs>sh ? `falten ${new Intl.NumberFormat('ca-ES',{maximumFractionDigits:0}).format(gs-sh)}` : 'aconseguit';
+  $('oAvg').textContent = fmtE.format(T.avg); $('oAvg').className = 'v '+(O.goalAvg && T.avg<=O.goalAvg ? 'pos' : '');
+  $('oAvgN').textContent = O.goalAvg ? `objectiu < ${fmtN.format(O.goalAvg)} €` : '';
+  if(gs>sh && O.weekly>0){ const weeks=Math.ceil((gs-sh)/(O.weekly/T.cur)), d=new Date(Date.now()+weeks*7*DAY);
+    const ym=d.toISOString().slice(0,7); $('oEta').textContent = monthLbl(ym); $('oEta').className='v '+(O.goalDate && ym>O.goalDate ? 'neg' : 'pos');
+    $('oEtaN').textContent = `${fmtE0.format(O.weekly)}/setmana a ${fmtN.format(T.cur)} €`; }
+  else { $('oEta').textContent = gs<=sh ? 'Fet' : '–'; $('oEta').className='v'; $('oEtaN').textContent=''; }
+  // money limits
+  const ym=today().slice(0,7), month=buys.filter(b=>b.data.slice(0,7)===ym).reduce((a,b)=>a+ +b.valor,0);
+  $('oMonth').textContent = `${fmtE0.format(month)} / ${fmtE0.format(O.monthMax||0)}`; setBar('oMonthBar', O.monthMax? month/O.monthMax : 0, O.monthMax && month>O.monthMax);
+  $('oTotal').textContent = `${fmtE0.format(T.inv)} / ${fmtE0.format(O.totalMax||0)}`; setBar('oTotalBar', O.totalMax? T.inv/O.totalMax : 0, O.totalMax && T.inv>O.totalMax);
+  $('oReserve').textContent = O.reserve ? `Reserva intocable: ${O.reserve}` : '';
+  // buying rules: where you stand
+  const last=[...buys].sort((a,b)=>a.data<b.data?1:-1)[0];
+  const lastP = last ? +last.preu : null, chg = lastP ? T.cur/lastP-1 : null;
+  const days = last ? Math.max(0,Math.round((Date.parse(today())-Date.parse(last.data))/DAY)) : null;
+  const s5 = T.s.length>5 ? T.s[T.s.length-6][1].eur : null, rise5 = s5 ? T.cur/s5-1 : null;
+  $('oChg').textContent = chg==null ? '–' : fmtP.format(chg); $('oChg').className='v '+(chg==null?'':cls(chg));
+  $('oChgN').textContent = lastP ? `última compra a ${fmtN.format(lastP)} €` : 'encara no hi ha compres';
+  $('oDays').textContent = days==null ? '–' : `${days} / ${O.maxDays}`;
+  const force = last ? new Date(Date.parse(last.data)+O.maxDays*DAY).toISOString().slice(0,10) : null;
+  $('oDaysN').textContent = force ? `compra igualment el ${fds(force)}` : '';
+  const target = lastP ? lastP*(1-O.drop/100) : null;
+  let st='wait', advice='';
+  if(O.monthMax && month>=O.monthMax){ st='stop'; advice=`Aquest mes ja has arribat al màxim (${fmtE0.format(O.monthMax)}).`; }
+  else if(O.totalMax && T.inv>=O.totalMax){ st='stop'; advice=`Has arribat al topall total de ${fmtE0.format(O.totalMax)}.`; }
+  else if(rise5!=null && O.noRise && rise5*100>=O.noRise){ st='wait'; advice=`Ha pujat ${fmtP.format(rise5)} en 5 dies: millor esperar.`; }
+  else if(chg!=null && -chg*100>=O.drop){ st='buy'; const dbl = O.double && -chg*100>=O.double; advice=`Ha baixat ${fmtP.format(chg)} des de l'última compra: toca comprar ${fmtE0.format(O.amount*(dbl?2:1))}${dbl?' (el doble)':''}.`; }
+  else if(days!=null && days>=O.maxDays){ st='buy'; advice=`Fa ${days} dies que no compres: toca comprar ${fmtE0.format(O.amount)} igualment.`; }
+  else if(!last){ st='buy'; advice=`Encara no tens compres: pots començar amb ${fmtE0.format(O.amount)}.`; }
+  else { advice = `Tocarà comprar si baixa a ${fmtN.format(target)} € o el ${fds(force)}, el que passi primer.`; }
+  if(O.monthMax && st==='buy' && month+O.amount>O.monthMax) advice += ` Et queden ${fmtE0.format(Math.max(0,O.monthMax-month))} aquest mes.`;
+  const sEl=$('oState'); sEl.textContent = st==='buy' ? 'toca comprar' : st==='stop' ? 'límit assolit' : 'encara no toca'; sEl.className='pill '+(st==='buy'?'pos':st==='stop'?'neg':'warn');
+  $('oAdvice').textContent = advice;
+  const li=(ic,txt,val,c)=>`<li class="${c||''}"><span class="oic" aria-hidden="true">${ic}</span><span class="otx">${txt}</span>${val?`<span class="tk">${val}</span>`:''}</li>`;
+  const I={down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 8 8"/><path d="M21 11v6h-6"/></svg>',
+    cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
+    coin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.5a3.5 3.5 0 1 0 0 5M7.5 11h6M7.5 13h6"/></svg>',
+    hand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11.5v-8a1.5 1.5 0 0 1 3 0V12M14 5.5a1.5 1.5 0 0 1 3 0V12M17 7.5a1.5 1.5 0 0 1 3 0V16a6 6 0 0 1-6 6h-2a7 7 0 0 1-5-3l-3-5a1.5 1.5 0 0 1 2.5-1.5L8 15"/></svg>',
+    ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>',
+    warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg>',
+    box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>',
+    boxok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>'};
+  $('oRules').innerHTML =
+    li(I.down, `Comprar si baixa un ${fmtN.format(O.drop).replace(/,00$/,'')} % des de l'última compra`, target? fmtN.format(target)+' €':'') +
+    li(I.cal, `Si passen ${O.maxDays} dies, comprar igualment`) +
+    li(I.coin, `${fmtE0.format(O.amount)} per compra · el doble si baixa un ${fmtN.format(O.double).replace(/,00$/,'')} %`) +
+    li(I.hand, `No comprar després de pujar un ${fmtN.format(O.noRise).replace(/,00$/,'')} % en 5 dies`, rise5!=null? fmtP.format(rise5):'');
+  // stop / review signals
+  const sataBad = sataQ && O.sataMin && sataQ.c < O.sataMin;
+  const pct = O.wealth>0 ? T.val/O.wealth : null, pctBad = pct!=null && O.maxPct && pct*100>O.maxPct;
+  $('oStops').innerHTML =
+    li(sataQ ? (sataBad?I.warn:I.ok) : I.warn, `SATA per sota de ${fmtN.format(O.sataMin).replace(/,00$/,'')} $ més de 3 mesos`, sataQ ? '$'+sataQ.c.toFixed(2) : (fhKey?'carregant…':'cal la clau de Finnhub'), sataQ ? (sataBad?'warn':'ok') : '') +
+    li(pct==null ? I.box : (pctBad?I.warn:I.ok), `ASST no supera el ${O.maxPct} % del meu patrimoni`, pct==null ? 'afegeix el patrimoni' : Math.round(pct*100)+' %', pct==null?'':(pctBad?'warn':'ok')) +
+    `<li class="chk ${O.checks.btcps?'on':''}" role="checkbox" tabindex="0" aria-checked="${!!O.checks.btcps}" data-k="btcps"><span class="oic" aria-hidden="true">${O.checks.btcps?I.boxok:I.box}</span><span class="otx">El BTC per acció baixa 2 trimestres seguits</span></li>` +
+    `<li class="chk ${O.checks.impago?'on':''}" role="checkbox" tabindex="0" aria-checked="${!!O.checks.impago}" data-k="impago"><span class="oic" aria-hidden="true">${O.checks.impago?I.boxok:I.box}</span><span class="otx">Strive deixa de pagar SATA/SATS o ven bitcoin</span></li>`;
+  requestAnimationFrame(()=>document.querySelectorAll('#vObj .tile .v').forEach(fitText));
+}
+$('oStops').addEventListener('click',e=>{ const li=e.target.closest('li.chk'); if(!li) return; haptic(); OBJ.checks[li.dataset.k]=!OBJ.checks[li.dataset.k]; renderObj(); saveObj(true); });
+$('oStops').addEventListener('keydown',e=>{ if((e.key===' '||e.key==='Enter') && e.target.closest('li.chk')){ e.preventDefault(); e.target.click(); } });
+const OBJ_FIELDS=[['oiShares','goalShares'],['oiDate','goalDate'],['oiAvg','goalAvg'],['oiWeekly','weekly'],['oiMonth','monthMax'],['oiTotal','totalMax'],['oiReserve','reserve'],['oiDrop','drop'],['oiDays','maxDays'],['oiAmount','amount'],['oiDouble','double'],['oiRise','noRise'],['oiSata','sataMin'],['oiPct','maxPct'],['oiWealth','wealth']];
+$('objEdit').addEventListener('click',()=>{ OBJ_FIELDS.forEach(([i,k])=>{ $(i).value = OBJ[k]==null ? '' : OBJ[k]; }); $('objMsg').textContent=''; openSheet('objSheet'); });
+$('objSheet').addEventListener('submit',async e=>{ e.preventDefault();
+  OBJ_FIELDS.forEach(([i,k])=>{ const el=$(i), v=el.value.trim(); OBJ[k] = (el.type==='number') ? (v===''?null:+v) : v; });
+  ['goalShares','monthMax','totalMax','drop','maxDays','amount','double','noRise','sataMin','maxPct','weekly'].forEach(k=>{ if(OBJ[k]==null) OBJ[k]=OBJ_DEF[k]; });
+  const ok=await saveObj(); closeSheets(); renderObj(); if(ok) toast('Objectius desats.'); });
 // desktop page switch
 document.querySelectorAll('#pageNav button').forEach(b=>b.addEventListener('click',()=>{
-  haptic(); const btcPg=b.dataset.p==='btc'; document.body.classList.toggle('pg-btc',btcPg);
+  haptic(); const btcPg=b.dataset.p==='btc', objPg=b.dataset.p==='obj'; document.body.classList.toggle('pg-btc',btcPg); document.body.classList.toggle('pg-obj',objPg);
   $('pgTitle').innerHTML = btcPg ? 'BTC <em>vs</em> ASST' : '<em>Cartera</em> ASST'; $('pgTk').textContent = btcPg ? 'Rendiment comparat' : 'Nasdaq: ASST';
   requestAnimationFrame(()=>requestAnimationFrame(placeThumbs));
   document.querySelectorAll('#pageNav button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  if(btcPg){ btcAnim=true; openBtc(); } else { chartMode='range'; render(); }
+  if(btcPg){ btcAnim=true; openBtc(); } else if(objPg){ openObj(); } else { chartMode='range'; render(); }
   scrollTo(0,0);
 }));
 
 // ---------- tabs (phone) ----------
-const TABS=['vInici','vCompres','vBtc','vSim'];
+const TABS=['vInici','vCompres','vBtc','vSim','vObj'];
 function placeInd(){ const a=document.querySelector('#tabbar button[aria-current="page"]'), ind=$('tabInd'); if(!a||!ind) return;
   ind.style.width=a.offsetWidth+'px'; ind.style.height=a.offsetHeight+'px'; ind.style.top=a.offsetTop+'px'; ind.style.transform=`translateX(${a.offsetLeft}px)`; }
 document.querySelectorAll('#tabbar button').forEach(b=>b.addEventListener('click',()=>{
@@ -1692,6 +1890,7 @@ document.querySelectorAll('#tabbar button').forEach(b=>b.addEventListener('click
   placeInd(); scrollTo(0,0); requestAnimationFrame(fitAll);
   if(b.dataset.v==='vInici'){ chartMode='range'; render(); }
   if(b.dataset.v==='vBtc'){ btcAnim=true; openBtc(); }
+  if(b.dataset.v==='vObj') openObj();
   $('pgTitle').innerHTML = b.dataset.v==='vBtc' ? 'BTC <em>vs</em> ASST' : '<em>Cartera</em> ASST'; $('pgTk').textContent = b.dataset.v==='vBtc' ? 'Rendiment comparat' : 'Nasdaq: ASST';
   requestAnimationFrame(placeThumbs);
 }));
@@ -1860,7 +2059,7 @@ async function loadData(){
   ]);
   if(c.error||p.error){ toast("No s'han pogut carregar les dades: "+((c.error||p.error).message)); }
   buys=(c.data||[]).map(b=>({...b, valor:+b.valor, preu:+b.preu, comissio:+b.comissio, accions:+b.accions}));
-  prices=p.data||[]; avKey=(g.data&&g.data.av_key)||''; fhKey=(g.data&&g.data.fh_key)||''; tdKey=(g.data&&g.data.td_key)||'';
+  prices=p.data||[]; avKey=(g.data&&g.data.av_key)||''; fhKey=(g.data&&g.data.fh_key)||''; tdKey=(g.data&&g.data.td_key)||''; loadObjLocal(); if(g.data && g.data.objectius) setObjFromRow(g.data.objectius);
   ampRatio = g.data && g.data.amp_ratio!=null ? +g.data.amp_ratio : null; ampDate = (g.data && g.data.amp_date) || null; showAmp();
   render(); $('appView').classList.remove('loading');
   refreshLive().then(()=>setTimeout(loadOhlc, 1500)); refreshBars().then(ok=>{ if(ok) render(); });
