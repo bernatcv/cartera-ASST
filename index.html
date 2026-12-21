@@ -693,6 +693,41 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
 @media (max-width:899px){ html.sheet-open{overflow:hidden} input.f,select.f{font-size:16px} } /* 16px: the iPhone doesn't zoom in when typing */
 @media (min-width:900px){ .ogrid .ocard{margin-bottom:0;height:100%;align-content:start} .ogrid{align-items:stretch} .brand h1{min-width:144px} .brand .tk{min-width:128px} }
 @media (max-width:350px){ .tabbar .wide{display:none} }
+/* ---- inici: guany d'avui i resum d'objectius ---- */
+:root{--pop2:#fff} :root[data-theme="dark"]{--pop2:#0d0f13}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:12px} .hero-l{display:grid;min-width:0;flex:1}
+.dayc{flex:none;text-align:right;display:grid;gap:1px;padding:7px 11px;border-radius:12px;border:.8px solid var(--line);background:var(--panel2);font-family:var(--display);font-weight:600;font-size:12px;line-height:1.3}
+.dayc[hidden]{display:none} .dayc b{font-size:15px;font-weight:600;white-space:nowrap} .dayc.pos{background:var(--good-bg);border-color:color-mix(in srgb,var(--good) 40%,transparent)} .dayc.neg{background:var(--bad-bg);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+.gstrip{position:relative;overflow:hidden;display:grid;gap:4px;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer;margin-top:10px}
+.gs-h{display:flex;align-items:center;justify-content:space-between;gap:10px} .gs-t{display:flex;align-items:center;gap:7px;font-family:var(--display);font-weight:600;font-size:14px} .gs-t svg{width:17px;height:17px;color:var(--accent);flex:none}
+.gstrip .pill{flex:none;white-space:nowrap} .gstrip .pbar{display:block} .gs-n{font-family:var(--mono);font-size:11px;color:var(--muted)}
+@media (min-width:900px){ .gstrip{margin:0 0 16px;padding:14px 18px} }
+/* ---- gràfic: preu o cartera, compres com a triangles ---- */
+.ch-r{display:grid;justify-items:end;gap:6px;flex:none} #kindSeg button{flex:none;min-height:26px;padding:0 10px;font-size:11.5px} .legend .sw-d,.sw-d{width:11px;height:9px;border:0;border-radius:0;background:var(--buy)!important;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.rngwrap .ibtn[hidden]{display:none}
+/* ---- compres per mes ---- */
+.mgrp{display:grid;gap:6px} .mhead{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer;padding:11px 12px;border-radius:12px;background:var(--panel2);border:.8px solid var(--line)}
+.chev{width:14px;height:14px;flex:none;color:var(--accent);transition:transform .25s var(--ease)} .open>.mhead .chev,.mrow.open .chev{transform:rotate(90deg)}
+.mhead .d,.mrow .d{display:inline-flex;align-items:center;gap:7px;font-family:var(--display);font-weight:600;font-size:14px} .mhead .r{font-family:var(--display);font-weight:600;font-size:14px;text-align:right} .mhead .r2{font-family:var(--display);font-weight:600;font-size:12px;text-align:right} .mhead .s{font-family:var(--mono);font-size:11px;color:var(--muted);padding-left:21px}
+.bcard{grid-template-columns:minmax(0,1fr) auto} .mgrp .bcard{margin-left:14px;width:calc(100% - 14px)}
+.btable .mrow{cursor:pointer;background:var(--panel2)} .btable .mrow td{font-weight:600} .btable .mrow td:first-child{white-space:nowrap} .mrow .d{font-size:13px} .mrow small{margin-left:10px;font-size:11px;font-weight:400;color:var(--muted)} .btable .brow td:first-child{padding-left:32px;font-weight:400}
+@media (max-width:1199px){ .mrow small{display:block;margin-left:21px} .btable td,.btable th{padding-left:6px;padding-right:6px} }
+@media (min-width:900px) and (max-width:1023px){ .btable :is(td,th):nth-child(5){display:none} }
+.mhead:focus-visible,.gstrip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* ---- simulador: barra ---- */
+.sld{display:grid;gap:4px} .sldres{display:flex;align-items:baseline;justify-content:space-between;gap:10px} .sldres b{font-family:var(--display);font-size:17px;font-weight:600;white-space:nowrap} .sldres b.muted{font-size:12.5px;font-weight:400;font-family:var(--sans)}
+#simR{-webkit-appearance:none;appearance:none;width:100%;height:34px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+#simR::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:var(--trk,var(--line2))} #simR::-moz-range-track{height:6px;border-radius:9px;background:var(--trk,var(--line2))}
+#simR::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--accent);border:3px solid var(--pop2);box-shadow:0 0 0 1px var(--accent),0 3px 10px rgba(0,0,0,.35)} #simR::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent);border:3px solid var(--pop2)}
+#simR:focus-visible{outline:none} #simR:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--accent)}
+.sldm{position:relative;height:8px;margin-top:-8px} .sldm i,.sldl i{display:block;width:2.5px;height:9px;border-radius:2px} .sldm i{position:absolute;top:0;margin-left:-1px} #mkNow,.k1{background:var(--accent)} #mkBe,.k2{background:var(--ink)} .sldm i[hidden]{display:none}
+.sldl{display:flex;flex-wrap:wrap;gap:4px 16px;font-family:var(--mono);font-size:11px;color:var(--muted)} .sldl span{display:inline-flex;align-items:center;gap:6px} .sldl b{font-weight:500;color:var(--ink)}
+/* ---- BTC o ASST: barres ---- */
+.btcbars{display:grid;gap:10px;margin-top:10px;padding:16px} .btcbars .hd b{font-size:15px;font-family:var(--display);font-weight:600} #bbSum{text-transform:none;letter-spacing:0;font-size:12px} #bbRows{display:grid;gap:11px}
+.bb-r{display:grid;grid-template-columns:78px minmax(0,1fr);gap:8px;align-items:center} .bb-k{font-size:12px;color:var(--ink2)} .bb-v{display:grid;gap:3px;position:relative}
+.bb-l{display:flex} .bb-n,.bb-p{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px;height:15px} .bb-n{justify-content:flex-end} .bb-v i{display:block;flex:none;height:9px;min-width:2px;border-radius:2px} .bb-v span{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap} .bb-v span.w{color:var(--ink);font-weight:600}
+.bb-v.mid::before{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--line2)} .sw-b{width:11px;height:9px;border-radius:2px}
+@media (min-width:900px){ .btcside{display:grid;gap:20px} .btcbars{margin:0;border:1px solid var(--line)} }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -727,9 +762,10 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
   <!-- INICI -->
   <section class="view on" id="vInici" aria-label="Inici">
     <div class="hero">
-      <span class="lbl" style="font-size:13px">Valor de la cartera</span>
+      <div class="hero-l"><span class="lbl" style="font-size:13px">Valor de la cartera</span>
       <span class="big sk" id="hVal">–</span>
-      <div class="plrow"><span id="hPL" class="sk">–</span><span class="pill" id="hR">–</span></div>
+      <div class="plrow"><span id="hPL" class="sk">–</span><span class="pill" id="hR">–</span></div></div>
+      <div class="dayc" id="dayBox" hidden><span class="lbl" id="dayL">Avui</span><b id="dayV">–</b><span id="dayP">–</span></div>
     </div>
     <div class="tiles">
       <div class="tile d-only"><span class="lbl" id="tCurL">Preu ASST</span><span class="v sk" id="tCur">–</span><span class="n" id="tCurN">–</span></div>
@@ -738,19 +774,24 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
       <div class="tile"><span class="lbl">Preu mitjà</span><span class="v sk" id="tAvg">–</span><span class="n" id="tAvgN">–</span></div>
       <div class="tile m-only"><span class="lbl">Accions</span><span class="v sk" id="tSh">–</span><span class="n" id="tShN">–</span></div>
       <div class="tile m-only"><span class="lbl">Comissions</span><span class="v sk" id="tCom">–</span><span class="n">totals</span></div>
-      <div class="tile hl d-only" id="tPLt"><span class="lbl">Guany / pèrdua</span><span class="v sk" id="tPL">–</span><span class="n">en euros</span></div>
-      <div class="tile hl d-only" id="tRt"><span class="lbl">Rentabilitat</span><span class="v sk" id="tR">–</span><span class="n">sobre l'invertit</span></div>
+      <div class="tile hl d-only" id="tPLt"><span class="lbl">Guany / pèrdua</span><span class="v sk" id="tPL">–</span><span class="n" id="tPLN">en euros</span></div>
+      <div class="tile hl d-only" id="tRt"><span class="lbl">Rentabilitat</span><span class="v sk" id="tR">–</span><span class="n" id="tRN">sobre l'invertit</span></div>
     </div>
+    <button type="button" class="card gstrip" id="goalStrip" aria-label="Obre els objectius">
+      <span class="gs-h"><span class="gs-t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span id="gsT">–</span></span><span class="pill" id="gsS">–</span></span>
+      <span class="pbar"><i id="gsBar"></i></span><span class="gs-n" id="gsN">–</span>
+    </button>
     <div class="card chartcard">
       <div class="chhead" id="hPriceRow" aria-live="polite">
         <div class="ch-l">
-          <span class="pr-k"><span class="pr-dot" aria-hidden="true"></span>ASST · Strive</span>
+          <span class="pr-k"><span class="pr-dot" aria-hidden="true"></span><span id="prK">ASST · Strive</span></span>
           <span class="pr-v sk" id="hPriceV">–</span>
           <span class="ch-chg" id="cChg">–</span>
           <span class="pr-d" id="hPriceD">–</span>
           <span class="pr-x" id="hExt" hidden></span>
         </div>
-        <span class="pr-u" id="hPriceU">–</span>
+        <div class="ch-r"><div class="seg" role="group" aria-label="Què mostra el gràfic" id="kindSeg"><button type="button" data-g="preu" aria-pressed="true">Preu</button><button type="button" data-g="cartera" aria-pressed="false">Cartera</button></div>
+        <span class="pr-u" id="hPriceU">–</span></div>
       </div>
       <div class="chartrow"><h2>Preu d'ASST i les teves compres</h2>
         <div class="rngwrap"><button class="ibtn small" type="button" id="styleBtn" aria-label="Canvia entre espelmes i línia"></button>
@@ -765,7 +806,7 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
       </div>
       <div class="chartbox" id="chartbox"><canvas id="chart" aria-label="Preu d'ASST en euros amb les teves compres marcades"></canvas><div class="tip" id="tip" style="opacity:0"></div><div class="daynote" id="dayNote" hidden></div></div>
       <div class="legend">
-        <span><i class="sw-l" id="lgPrice"></i>Preu</span><span id="lgAvg"><i class="sw-a"></i>El teu preu mitjà</span><span id="lgBuy"><i class="sw-d"></i>Compres (mida = import)</span><span id="lgSim" hidden><i class="sw-s"></i>Preu suposat</span><span id="lgPc" hidden><i class="sw-a"></i>Tancament anterior</span>
+        <span><i class="sw-l" id="lgPrice"></i><span id="lgPriceT">Preu</span></span><span id="lgAvg"><i class="sw-a"></i><span id="lgAvgT">El teu preu mitjà</span></span><span id="lgBuy"><i class="sw-d"></i>Compres (mida = import)</span><span id="lgSim" hidden><i class="sw-s"></i>Preu suposat</span><span id="lgPc" hidden><i class="sw-a"></i>Tancament anterior</span>
       </div>
     </div>
     <div class="updline" id="updLine"></div>
@@ -803,6 +844,12 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
               <button type="button" data-c="EUR" aria-pressed="true">€</button>
               <button type="button" data-c="USD" aria-pressed="false">$</button>
             </div>
+          </div>
+          <div class="sld" id="sldBox">
+            <div class="sldres"><span class="lbl">Resultat</span><b id="sldPL">–</b></div>
+            <input type="range" id="simR" min="0" max="100" step="0.01" aria-label="Preu suposat d'ASST">
+            <div class="sldm" aria-hidden="true"><i id="mkNow"></i><i id="mkBe"></i></div>
+            <div class="sldl"><span><i class="k1"></i>Ara <b id="mkNowT">–</b></span><span><i class="k2"></i>Sense pèrdua <b id="mkBeT">–</b></span></div>
           </div>
           <div class="chips" id="chips">
             <button class="chip" type="button" data-k="be">Preu mitjà</button>
@@ -874,6 +921,8 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
         <div class="btcbox" id="btcbox"><canvas id="btcChart" aria-label="Rendiment d'ASST i de bitcoin al mateix gràfic"></canvas><div class="tip" id="btcTip" style="opacity:0"></div></div>
         <div class="legend"><span><i class="sw-asst"></i>ASST</span><span><i class="sw-btc"></i>Bitcoin</span></div>
       </div>
+      <div class="btcside"><div class="card btcbars"><div class="hd"><b>BTC o ASST, qui guanya?</b></div><span class="lbl" id="bbSum"></span><div id="bbRows"></div>
+        <div class="legend"><span><i class="sw-b" style="background:var(--asst-c)"></i>ASST</span><span><i class="sw-b" style="background:var(--btc-c)"></i>Bitcoin</span></div></div>
       <div class="card amp">
         <div class="hd"><b>Amplification ratio</b><a class="lbl" href="https://strive.com/treasury?tab=asst" style="color:inherit">strive.com/treasury</a></div>
         <div class="grid2">
@@ -883,7 +932,7 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
         <span class="lbl" id="ampTheo"></span>
         <span class="lbl" id="ampNote">Real = rendiment d'ASST ÷ rendiment de BTC en el període triat.</span>
         <span class="lbl" id="ampDate"></span>
-      </div>
+      </div></div>
     </div>
   </section>
 
@@ -1024,6 +1073,8 @@ const fmtU = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',mini
 const fmtS = new Intl.NumberFormat('ca-ES',{minimumFractionDigits:6,maximumFractionDigits:6});
 const fmtN = new Intl.NumberFormat('ca-ES',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmtU0 = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+const fmtP1 = new Intl.NumberFormat('ca-ES',{style:'percent',maximumFractionDigits:1,minimumFractionDigits:1,signDisplay:'exceptZero'});
+const fmtN0 = new Intl.NumberFormat('ca-ES',{maximumFractionDigits:0});
 const fmtE0 = new Intl.NumberFormat('ca-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0});
 const fmtP = new Intl.NumberFormat('ca-ES',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2,signDisplay:'exceptZero'});
 const signE = v => (v>0?'+':'') + fmtE.format(v);
@@ -1050,11 +1101,12 @@ function fitAll(){ document.querySelectorAll(FIT_SEL).forEach(fitText); }
 // refit whenever the layout changes size (rotation, window resize, a view or sheet appearing)
 { let fT; const ro=new ResizeObserver(()=>{ clearTimeout(fT); fT=setTimeout(fitAll,60); }); addEventListener('DOMContentLoaded',()=>{ document.querySelectorAll('.view,.sheet,#appView').forEach(e=>ro.observe(e)); }); if(document.readyState!=='loading') document.querySelectorAll('.view,.sheet,#appView').forEach(e=>ro.observe(e)); }
 if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ fitAll(); if(typeof user!=='undefined' && user && lastDraw) drawChart(...lastDraw); });
+let numNow=false; // true while the simulator bar is being dragged
 function setNum(id, v, f, cl){
   const el=$(id); if(cl!==undefined) el.className=cl;
   if(el.matches && el.matches(FIT_SEL)){ el.textContent=f(v); fitText(el); }
   const prev = el._v===undefined ? 0 : el._v; el._v = v;
-  if(prev===undefined || !isFinite(prev) || !isFinite(v) || prev===v || reduced()){ el.textContent=f(v); return; }
+  if(prev===undefined || !isFinite(prev) || !isFinite(v) || prev===v || reduced() || numNow){ cancelAnimationFrame(el._raf); el.textContent=f(v); return; }
   cancelAnimationFrame(el._raf); const t0=performance.now(), d=750;
   const step=now=>{ const k=Math.min(1,(now-t0)/d), e=1-Math.pow(1-k,4); el.textContent=f(prev+(v-prev)*e); if(k<1) el._raf=requestAnimationFrame(step); else if(el.matches(FIT_SEL)) fitText(el); };
   el._raf=requestAnimationFrame(step);
@@ -1073,7 +1125,7 @@ function placeThumbs(){ document.querySelectorAll('.seg').forEach(seg=>{
   th.style.opacity=1; th.style.width=a.offsetWidth+'px'; th.style.transform=`translateX(${a.offsetLeft}px)`; }); }
 new MutationObserver(ms=>{ if(ms.some(m=>m.attributeName==='aria-pressed')) placeThumbs(); }).observe(document.body,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
 // ---------- ripple ----------
-document.addEventListener('pointerdown',e=>{ if(reduced()) return; const b=e.target.closest('.btn,.ibtn,.chip,.bcard,.tabbar button'); if(!b) return;
+document.addEventListener('pointerdown',e=>{ if(reduced()) return; const b=e.target.closest('.btn,.ibtn,.chip,.bcard,.mhead,.gstrip,.tabbar button'); if(!b) return;
   const r=b.getBoundingClientRect(), s=Math.max(r.width,r.height)*2.2, sp=document.createElement('span');
   sp.className='rip'; sp.style.width=sp.style.height=s+'px'; sp.style.left=(e.clientX-r.left-s/2)+'px'; sp.style.top=(e.clientY-r.top-s/2)+'px';
   b.appendChild(sp); setTimeout(()=>sp.remove(),650); },{passive:true});
@@ -1224,14 +1276,26 @@ function totals(){
   const avg = sh? inv/sh : 0, cur = curO.eur, val = sh*cur, pl = val-inv;
   return {s, curD, curO, cur, inv, com, sh, avg, val, pl, r: inv? pl/inv : 0};
 }
+// what the portfolio started a day with: shares held before that day at the previous close + what was paid that day
+function dayBase(d, pc){ return buys.reduce((a,b)=> b.data<d ? a+shares(b)*pc : b.data===d ? a+ +b.valor : a, 0); }
+function dayChange(T){ const pc = live && live.pc>0 && T.curD===live.day ? live.pc/live.fx : T.s.length>1 ? T.s[T.s.length-2][1].eur : 0;
+  const base=dayBase(T.curD,pc); if(!(pc>0) || !(base>0)) return null; const v=T.sh*T.cur-base; return {v, r:v/base, lbl: T.curD===nyDay(Date.now()) ? 'Avui' : 'El '+fds(T.curD)}; }
 function cssv(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 
+// ---------- purchases by month ----------
+let openMonths=null;
+const CHEV='<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const monthName = k => { const [y,m]=k.split('-'), t=new Intl.DateTimeFormat('ca-ES',{month:'long'}).format(new Date(+y,+m-1,1)); return t[0].toUpperCase()+t.slice(1)+' '+y; };
+function toggleMonth(k, box){ haptic(); if(openMonths.has(k)) openMonths.delete(k); else openMonths.add(k); render(); const n=$(box).querySelector(`[data-m="${k}"]`); if(n) n.focus({preventScroll:true}); }
 // ---------- render ----------
 function render(){
   const T = totals();
   setNum('hVal', T.val, v=>fmtE.format(v));
   setNum('hPL', T.pl, signE, 'sk '+cls(T.pl));
   $('hR').textContent = fmtP.format(T.r); $('hR').className = 'pill '+cls(T.pl);
+  const dc = dayChange(T); $('dayBox').hidden = !dc;
+  if(dc){ $('dayL').textContent=dc.lbl; $('dayV').textContent=signE(dc.v); $('dayP').textContent=fmtP.format(dc.r); $('dayBox').className='dayc '+cls(dc.v);
+    $('tPLN').innerHTML=`${dc.lbl.toLowerCase()} <span class="${cls(dc.v)}">${signE(dc.v)}</span>`; $('tRN').innerHTML=`${dc.lbl.toLowerCase()} <span class="${cls(dc.v)}">${fmtP.format(dc.r)}</span>`; }
   const PL = priceLabel(T);
   $('tCurL').textContent = `Preu ASST · ${PL.short}`;
   setNum('tCur', T.cur, v=>fmtE.format(v));
@@ -1256,28 +1320,35 @@ function render(){
   const bsig = JSON.stringify(buys.map(b=>[b.id,b.data,b.valor,b.preu,b.comissio,b.accions]));
   // on desktop the simulator sits next to the list: a supposed price re-scores every purchase
   const simRaw=parseFloat($('simVal').value), simP = isDesk() && simRaw>0 ? (simCur==='EUR'? simRaw : simRaw/T.curO.fx) : null, px = simP ?? T.cur;
-  const sig = bsig + '|' + px.toFixed(4) + (simP!=null?'s':'');
+  const sig = bsig + '|' + px.toFixed(4) + (simP!=null?'s':'') + '|' + (openMonths ? [...openMonths].sort().join() : '');
   const rebuild = sig!==listSig, restagger = !listSig.startsWith(bsig+'|'); listSig = sig;
   const stg = restagger ? 'stg' : '';
   if(rebuild){
   $('bCaps').textContent = buys.length ? `${buys.length} ${buys.length===1?'compra':'compres'} · més recent primer` + (simP!=null ? ` · rendiment a ${fmtE.format(simP)} (preu suposat)` : '') : '';
-  $('blist').innerHTML = desc.length ? desc.map(b=>{
-    const n=shares(b), d=n*px-b.valor, sz=12+16*Math.sqrt(b.valor/maxV);
-    return `<button type="button" class="bcard ${stg}" style="--i:${desc.indexOf(b)}" data-id="${b.id}" aria-label="Edita la compra del ${fd(b.data)}">
-      <span class="dot"><i style="width:${sz.toFixed(0)}px;height:${sz.toFixed(0)}px"></i></span>
+  // one block per month, newest first; only the latest month starts open
+  const months=[]; for(const b of desc){ const k=b.data.slice(0,7); let m=months[months.length-1]; if(!m || m.k!==k) months.push(m={k,bs:[]}); m.bs.push(b); }
+  if(!openMonths && months.length) openMonths=new Set([months[0].k]);
+  months.forEach(m=>{ m.v=m.bs.reduce((a,b)=>a+ +b.valor,0); m.n=m.bs.reduce((a,b)=>a+shares(b),0); m.c=m.bs.reduce((a,b)=>a+ +b.comissio,0); m.d=m.n*px-m.v; m.open=openMonths.has(m.k); });
+  const nb=m=>`${m.bs.length} ${m.bs.length===1?'compra':'compres'}`;
+  let i=0;
+  $('blist').innerHTML = months.length ? months.map(m=>`<div class="mgrp ${m.open?'open':''}"><button type="button" class="mhead ${stg}" style="--i:${Math.min(12,i++)}" data-m="${m.k}" aria-expanded="${m.open}">
+      <span class="d">${CHEV}${monthName(m.k)}</span><span class="r">${fmtE.format(m.v)}</span><span class="s">${nb(m)} · mitjà ${fmtE.format(m.v/m.n)}</span><span class="r2 ${cls(m.d)}">${signE(m.d)}</span></button>${m.open? m.bs.map(b=>{
+    const n=shares(b), d=n*px-b.valor;
+    return `<button type="button" class="bcard ${stg}" style="--i:${Math.min(12,i++)}" data-id="${b.id}" aria-label="Edita la compra del ${fd(b.data)}">
       <span class="d">${fd(b.data)}</span><span class="r">${fmtE.format(b.valor)}</span>
       <span class="s">${fmtS.format(n)} acc. a ${fmtE.format(b.preu)}</span><span class="r ${cls(d)}" style="font-size:12px">${signE(d)}</span></button>`;
-  }).join('') : '<div class="empty">Encara no hi ha compres. Prem «Afegeix» per posar la primera.</div>';
-  $('thNow').innerHTML = simP!=null ? `<span style="color:var(--accent)">Si val ${fmtE.format(simP)}</span>` : 'Ara val';
-  $('btb').innerHTML = asc.map(b=>{ const n=shares(b), d=n*px-b.valor, sz=10+12*Math.sqrt(b.valor/maxV);
-    return `<tr class="${stg}" style="--i:${asc.indexOf(b)}" data-id="${b.id}" tabindex="0"><td><span style="display:inline-flex;align-items:center;gap:10px"><i style="display:block;width:${sz.toFixed(0)}px;height:${sz.toFixed(0)}px;border-radius:50%;background:var(--accent)"></i>${fd(b.data)}</span></td><td>${fmtE.format(b.valor)}</td><td>${fmtE.format(b.preu)}</td><td>${fmtS.format(n)}</td><td>${fmtE.format(b.comissio)}</td><td class="${cls(d)}">${signE(d)}</td></tr>`; }).join('');
+  }).join('') : ''}</div>`).join('') : '<div class="empty">Encara no hi ha compres. Prem «Afegeix» per posar la primera.</div>';
+  $('thNow').innerHTML = simP!=null ? `<span style="color:var(--accent)">Si val ${fmtE.format(simP)}</span>` : 'Resultat';
+  i=0;
+  $('btb').innerHTML = months.map(m=>`<tr class="mrow ${m.open?'open':''} ${stg}" style="--i:${Math.min(12,i++)}" data-m="${m.k}" tabindex="0" role="button" aria-expanded="${m.open}"><td><span class="d">${CHEV}${monthName(m.k)}</span><small>${nb(m)}</small></td><td>${fmtE.format(m.v)}</td><td>${fmtE.format(m.v/m.n)}</td><td>${fmtS.format(m.n)}</td><td>${fmtE.format(m.c)}</td><td class="${cls(m.d)}">${signE(m.d)}</td></tr>`+(m.open ? m.bs.map(b=>{ const n=shares(b), d=n*px-b.valor;
+    return `<tr class="brow ${stg}" style="--i:${Math.min(12,i++)}" data-id="${b.id}" tabindex="0"><td>${fd(b.data)}</td><td>${fmtE.format(b.valor)}</td><td>${fmtE.format(b.preu)}</td><td>${fmtS.format(n)}</td><td>${fmtE.format(b.comissio)}</td><td class="${cls(d)}">${signE(d)}</td></tr>`; }).join('') : '')).join('');
   $('btf').innerHTML = buys.length ? `<tr><td>Total</td><td>${fmtE.format(T.inv)}</td><td>${fmtE.format(T.avg)}</td><td>${fmtS.format(T.sh)}</td><td>${fmtE.format(T.com)}</td><td class="${cls(T.sh*px-T.inv)}">${signE(T.sh*px-T.inv)}</td></tr>` : '';
   }
 
   renderSim(T);
   drawChart(T, asc, maxV);
   renderBtc();
-  renderObj();
+  renderStrip(T); renderObj();
   requestAnimationFrame(fitAll);
 }
 
@@ -1325,17 +1396,26 @@ function renderTax(T, on){
     </div>
     ${gain<=0?`<p class="taxnote">Amb aquest preu hi hauria pèrdua: no pagues impost i la pots compensar amb altres guanys (aquest any o els 4 següents).</p>`:''}`;
 }
+// bar: from 0 to about three times today's price; red up to the price where you lose nothing, green from there on
+function paintBar(T, pl, r){ const k=simCur==='EUR'?1:T.curO.fx, n=simShares(T), extra=n-T.sh, cost=extra>=0 ? T.inv+extra*T.cur : T.avg*n, be=n>0? cost/n : 0, R=$('simR');
+  const v=simEur!=null ? simEur : T.cur, max=numNow ? +R.max/k : Math.max(T.cur*3.2, be*1.6, v*1.15), pct=x=>Math.max(0,Math.min(1,x/max));
+  if(!numNow){ R.max=(max*k).toFixed(2); R.value=(v*k).toFixed(2); }
+  const f=simCur==='EUR'?fmtE:fmtU, pos=x=>`calc(11px + (100% - 22px)*${pct(x).toFixed(4)})`, th=pos(v), b=pos(Math.min(be,v)), on=simEur!=null&&n>0;
+  R.style.setProperty('--trk', on ? `linear-gradient(90deg,var(--bad) 0 ${b},var(--good) ${b} ${th},var(--line2) ${th})` : 'var(--line2)'); R.setAttribute('aria-valuetext', f.format(v*k));
+  $('mkNow').style.left=pos(T.cur); $('mkBe').style.left=pos(be); $('mkBe').hidden=!(be>0); $('mkNowT').textContent=f.format(T.cur*k); $('mkBeT').textContent=be>0? f.format(be*k) : '–';
+  const o=$('sldPL'); o.textContent = on ? `${signE(pl)} (${fmtP.format(r)})` : 'mou la barra'; o.className = on ? cls(pl) : 'muted'; }
 function renderSim(T){
   renderSimShares(T);
   const raw = parseFloat($('simVal').value);
   simEur = raw>0 ? (simCur==='EUR'? raw : raw/T.curO.fx) : null;
   const on = simEur!=null && simShares(T)>0; renderTax(T,on); requestAnimationFrame(()=>document.querySelectorAll('#taxOut .v').forEach(fitText));
-  $('simRes').classList.toggle('off',!on); $('lgSim').hidden = !on;
+  $('simRes').classList.toggle('off',!on); $('lgSim').hidden = !on || portOn();
   if(!on){ ['sV','sD','sPLv','sR'].forEach(i=>{ $(i).textContent='–'; $(i)._v=undefined; }); $('sVx').textContent=T.sh?'escriu un preu':'afegeix una compra'; $('sDx').textContent=''; $('sPLx').textContent='';
-    ['sPLt','sRt'].forEach(i=>$(i).style.setProperty('--tone','var(--line)')); $('sPLv').className='v'; $('sR').className='v'; return; }
+    ['sPLt','sRt'].forEach(i=>$(i).style.setProperty('--tone','var(--line)')); $('sPLv').className='v'; $('sR').className='v'; paintBar(T); return; }
   // shares: yours, or the number typed in. Extra shares count as bought at today's price; fewer shares keep your average cost.
   const n=simShares(T), extra=n-T.sh, cost = extra>=0 ? T.inv + extra*T.cur : T.avg*n;
   const v=n*simEur, pl=v-cost, r=cost? pl/cost:0;
+  paintBar(T,pl,r);
   setNum('sV', v, x=>fmtE.format(x)); $('sVx').textContent='≈ '+fmtU.format(v*T.curO.fx);
   setNum('sD', simEur/T.cur-1, x=>fmtP.format(x)); $('sDx').textContent='ara '+fmtE.format(T.cur);
   setNum('sPLv', pl, signE, 'v '+cls(pl)); $('sPLx').textContent=signE(v-n*T.cur)+' vs. avui';
@@ -1355,7 +1435,7 @@ Chart.Interaction.modes.cartera = function(chart, e){
   const bm = chart.getDatasetMeta(0); let best=null, bd=Infinity;
   bm.data.forEach((el,i)=>{ const raw=chart.data.datasets[0].data[i]; const dx=Math.abs(el.x-pos.x);
     // daily chart: same day as the line point; 1D: the line has to pass over the bubble
-    const same = raw && raw.b && lraw && (raw.intra ? dx<=Math.max((el.options&&el.options.radius)||10, 14) : raw.b.data===lraw.d);
+    const same = raw && raw.b && lraw && (raw.intra ? dx<=Math.max((el.options&&el.options.radius)||10, 14) : Math.abs(raw.x-lraw.x)<.01);
     if((same || dx<=4) && dx<bd){ bd=dx; best={datasetIndex:0,index:i,element:el}; } });
   return best ? [best, linePt] : [linePt];
 };
@@ -1363,7 +1443,7 @@ const crosshair = { id:'crosshair', afterDraw(c){ const a=c.tooltip&&c.tooltip.g
   const le=a.find(e=>e.datasetIndex===1)||a[0], raw=c.data.datasets[le.datasetIndex].data[le.index]||{};
   const x=le.element.x, y=le.element.y, {left,right,top,bottom}=c.chartArea, ctx=c.ctx, ink=cssv('--ink'), surf=cssv('--surface');
   ctx.save();
-  if(chartStyle!=='velas'){
+  if(!velasOn()){
     // soft vertical beam + glowing halo on the point
     const lc=cssv('--lc2');
     ctx.strokeStyle=cssv('--ink'); ctx.globalAlpha=.35; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(Math.round(x)+.5,top); ctx.lineTo(Math.round(x)+.5,bottom); ctx.stroke(); ctx.globalAlpha=1;
@@ -1373,11 +1453,11 @@ const crosshair = { id:'crosshair', afterDraw(c){ const a=c.tooltip&&c.tooltip.g
       ctx.shadowColor=lc+'99'; ctx.shadowBlur=10; ctx.fillStyle=lc; ctx.beginPath(); ctx.arc(x,y,5.5,0,Math.PI*2); ctx.fill();
       ctx.shadowBlur=0; ctx.strokeStyle=surf; ctx.lineWidth=2.5; ctx.stroke();
     }
-    if(raw.y!=null) tagAt(ctx, right+2, y, fmtN.format(raw.y), lc, '#000000', c.width-right-2);
+    if(raw.y!=null) tagAt(ctx, right+2, y, axF(raw.y), lc, '#000000', c.width-right-2);
   } else {
     ctx.strokeStyle=cssv('--muted'); ctx.globalAlpha=.75; ctx.setLineDash([3,3]); ctx.lineWidth=1;
     ctx.beginPath(); ctx.moveTo(x,top); ctx.lineTo(x,bottom); ctx.moveTo(left,y); ctx.lineTo(right,y); ctx.stroke(); ctx.globalAlpha=1; ctx.setLineDash([]);
-    if(raw.y!=null) tagAt(ctx, right+2, y, fmtN.format(raw.y), ink, surf, c.width-right-2);
+    if(raw.y!=null) tagAt(ctx, right+2, y, axF(raw.y), ink, surf, c.width-right-2);
   }
   const lbl = raw.intra ? otherDay(raw)+hhmm(raw.t) : raw.bar ? fds(raw.d)+' · '+hhmm(raw.t) : (raw.d ? fd(raw.d) : '');
   if(lbl){ ctx.font='500 11px "JetBrains Mono", ui-monospace, monospace'; const w=ctx.measureText(lbl).width+12, h=18; let bx=Math.max(left, Math.min(right-w, x-w/2));
@@ -1386,7 +1466,15 @@ const crosshair = { id:'crosshair', afterDraw(c){ const a=c.tooltip&&c.tooltip.g
   ctx.restore(); } };
 // ---------- daily open/high/low (Alpha Vantage, cached on this device) ----------
 let chartStyle = (()=>{ try{ return localStorage.getItem('estilGrafic')||'velas'; }catch(e){ return 'velas'; } })();
-let candles = [], curTag = null;
+let candles = [], curTag = null, axF = v=>fmtN.format(v);
+// what the chart shows: ASST's price, or the value of your portfolio against the money put in
+let chartKind = (()=>{ try{ return localStorage.getItem('graficTipus')==='cartera' ? 'cartera' : 'preu'; }catch(e){ return 'preu'; } })();
+const portOn = () => chartKind==='cartera' && buys.length>0, velasOn = () => chartStyle==='velas' && !portOn();
+function paintKind(){ document.querySelectorAll('#kindSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===chartKind)); $('styleBtn').hidden = chartKind==='cartera'; $('prK').textContent = chartKind==='cartera' ? 'La meva cartera' : 'ASST · Strive'; }
+document.querySelectorAll('#kindSeg button').forEach(b=>b.addEventListener('click',()=>{ if(b.dataset.g===chartKind) return; haptic(); chartKind=b.dataset.g; try{ localStorage.setItem('graficTipus',chartKind); }catch(e){} paintKind(); $('hPriceV')._v=undefined; panShift=0; chartMode='range'; render(); requestAnimationFrame(placeThumbs); }));
+paintKind();
+// shares held and money put in at the end of a day
+function heldAt(){ const c=[...buys].sort(byDate), mem=new Map(); return d=>{ let r=mem.get(d); if(!r){ r={sh:0,inv:0}; for(const b of c){ if(b.data>d) break; r.sh+=shares(b); r.inv+= +b.valor; } mem.set(d,r); } return r; }; }
 function ohlcMap(){ if(ohMem) return ohMem; try{ const c=JSON.parse(localStorage.getItem('ohlc')||'null'); ohMem=(c&&c.rows)||{}; }catch(e){ ohMem={}; } return ohMem; }
 function saveOhlc(ts1){ const rows=ohlcMap(); for(const d of Object.keys(ts1)){ const o=ts1[d]; rows[d]=[+o['1. open'],+o['2. high'],+o['3. low'],+o['4. close']]; }
   try{ localStorage.setItem('ohlc',JSON.stringify({t:Date.now(),rows})); }catch(e){} }
@@ -1402,10 +1490,16 @@ $('styleBtn').addEventListener('click',()=>{ haptic(); chartStyle = chartStyle==
 paintStyleBtn();
 // candles drawn under the purchase bubbles
 const glowPlugin = { id:'glow',
-  beforeDatasetDraw(c,args){ if(args.index!==1 || chartStyle==='velas') return; const ctx=c.ctx; ctx.save(); ctx.shadowColor=cssv('--lc2')+'73'; ctx.shadowBlur=14; ctx.shadowOffsetY=5; },
-  afterDatasetDraw(c,args){ if(args.index!==1 || chartStyle==='velas') return; c.ctx.restore(); } };
+  beforeDatasetDraw(c,args){ if(args.index!==1 || velasOn()) return; const ctx=c.ctx; ctx.save(); ctx.shadowColor=cssv('--lc2')+'73'; ctx.shadowBlur=14; ctx.shadowOffsetY=5; },
+  afterDatasetDraw(c,args){ if(args.index!==1 || velasOn()) return; c.ctx.restore(); } };
+// purchases: a triangle under the chart and a small dot on the line, joined while the finger is on them
+const buyPlugin = { id:'buyDots', afterDatasetsDraw(c){ const ds=c.data.datasets[0].data; if(!ds.length) return; const xs=c.scales.x, ys=c.scales.y, {left,right,top,bottom}=c.chartArea, ctx=c.ctx;
+  const act=(c.tooltip&&c.tooltip.getActiveElements()||[]).filter(e=>e.datasetIndex===0).map(e=>e.index); ctx.save();
+  ds.forEach((p,i)=>{ const x=xs.getPixelForValue(p.x), y=ys.getPixelForValue(p.ly); if(x<left-1||x>right+1||y<top-1||y>bottom) return; const on=act.includes(i);
+    if(on){ ctx.strokeStyle=cssv('--accent'); ctx.lineWidth=1; ctx.setLineDash([2,3]); ctx.beginPath(); ctx.moveTo(x,y+5); ctx.lineTo(x,ys.getPixelForValue(p.y)-p.r); ctx.stroke(); ctx.setLineDash([]); }
+    ctx.beginPath(); ctx.arc(x,y,on?4.5:2.8,0,Math.PI*2); ctx.fillStyle=cssv('--buy'); ctx.fill(); ctx.strokeStyle=cssv('--accent'); ctx.lineWidth=1.3; ctx.stroke(); }); ctx.restore(); } };
 const candlePlugin = { id:'candles', beforeDatasetsDraw(c){
-  if(chartStyle!=='velas' || !candles.length) return;
+  if(!velasOn() || !candles.length) return;
   const xs=c.scales.x, ys=c.scales.y, ctx=c.ctx, {left,right,top,bottom}=c.chartArea;
   const up=cssv('--up'), dn=cssv('--down');
   const step = candles.length>1 ? Math.abs(xs.getPixelForValue(candles[1].x)-xs.getPixelForValue(candles[0].x)) : 20;
@@ -1426,7 +1520,7 @@ const candlePlugin = { id:'candles', beforeDatasetsDraw(c){
   if(!curTag) return; const ys=c.scales.y, ctx=c.ctx, {left,right,top,bottom}=c.chartArea; const y=ys.getPixelForValue(curTag.v);
   if(y<top || y>bottom) return;
   ctx.save(); ctx.strokeStyle=curTag.col; ctx.setLineDash([1.5,3]); ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(left,y); ctx.lineTo(right,y); ctx.stroke(); ctx.setLineDash([]);
-  tagAt(ctx, right+2, y, fmtN.format(curTag.v), curTag.col, '#FFFFFF', c.width-right-2); ctx.restore();
+  tagAt(ctx, right+2, y, axF(curTag.v), curTag.col, '#FFFFFF', c.width-right-2); ctx.restore();
 } };
 function tagAt(ctx, x, y, text, bg, fg, maxW){
   ctx.font='500 11px "JetBrains Mono", ui-monospace, monospace'; const tw=ctx.measureText(text).width+10, h=18, w=Math.min(Math.max(tw, maxW||tw), Math.max(tw,maxW||tw));
@@ -1444,7 +1538,8 @@ function paintHead(p){
   else setNum('hPriceV', p.eur, v=>fmtE.format(v));
   $('hPriceU').textContent=(p.est?'≈ ':'')+fmtU.format(p.usd);
   $('hPriceD').textContent=p.when;
-  if(headBase && headBase.eur>0){ const d=p.eur-headBase.eur, r=d/headBase.eur;
+  if(p.inv!=null){ const d=p.eur-p.inv, r=p.inv? d/p.inv : 0; $('cChg').textContent=`${signE(d)} ${d>0?'▲':d<0?'▼':'·'} ${fmtN.format(Math.abs(r)*100)} % · total`; $('cChg').className='ch-chg '+cls(d); }
+  else if(headBase && headBase.eur>0){ const d=p.eur-headBase.eur, r=d/headBase.eur;
     $('cChg').textContent=`${d>0?'+':''}${fmtE.format(d)} ${d>0?'▲':d<0?'▼':'·'} ${fmtN.format(Math.abs(r)*100)} % · ${headBase.lbl}`; $('cChg').className='ch-chg '+cls(d); }
   else { $('cChg').textContent=''; }
 }
@@ -1453,24 +1548,24 @@ function externalTip(ctx){
   if(!t || t.opacity===0){ el.style.opacity=0; if(headDef) paintHead(headDef); return; }
   const dps=t.dataPoints||[]; const lineIt=dps.find(d=>d.datasetIndex===1), bubIt=dps.find(d=>d.datasetIndex===0);
   // the header follows the vertical line
-  if(lineIt){ const r=lineIt.raw; paintHead({eur:r.y, usd:r.usd, est:r.est, scrub:true, when: r.intra ? otherDay(r)+(r.open?'Obertura · ':'')+hhmm(r.t) : r.bar ? fd(r.d)+' · '+hhmm(r.t) : fd(r.d)+(r.live?' · '+hhmm(r.t):'')}); }
+  if(lineIt){ const r=lineIt.raw; paintHead({eur:r.y, usd:r.usd, est:r.est, inv:r.inv, scrub:true, when: r.intra ? otherDay(r)+(r.open?'Obertura · ':'')+hhmm(r.t) : r.bar ? fd(r.d)+' · '+hhmm(r.t) : fd(r.d)+(r.live?' · '+hhmm(r.t):'')}); }
   // the purchase card only when the line is on a purchase day
   if(!bubIt){ el.style.opacity=0; return; }
   const it=bubIt;
   let html;
   if(it.datasetIndex===0){
     // every purchase made that day, not only the bubble under the finger
-    const day=it.raw.b.data, cur=totals().cur, all=(ctx.chart.data.datasets[0].data||[]).filter(p=>p&&p.b&&p.b.data===day);
+    const day=it.raw.b.data, cur=totals().cur, sr=lastDraw[0].s, all=[...new Set((ctx.chart.data.datasets[0].data||[]).flatMap(p=>p.bs.filter(b=>b.data===day||it.raw.bs.includes(b))))].map(b=>({b,fx:fxOn(sr,b.data)})), oneDay=all.every(p=>p.b.data===day);
     const one=p=>{ const b=p.b, n=shares(b), now=n*cur;
       return `<div class="row"><span>Invertit</span><b>${fmtE.format(b.valor)}</b></div><div class="row"><span>Preu</span><b>${fmtE.format(b.preu)} <span class="muted" style="font-weight:500">≈ ${fmtU.format(b.preu*p.fx)}</span></b></div><div class="row"><span>Accions</span><b>${fmtS.format(n)}</b></div>${(bu=>bu?`<div class="row"><span>BTC</span><b>${fmtU0.format(bu)}</b></div>`:'')(btcUsdOn(b.data))}<div class="row"><span>Ara val</span><b class="${cls(now-b.valor)}">${fmtE.format(now)} (${signE(now-b.valor)})</b></div>`; };
     if(all.length<2){ html=`<b>Compra · ${fd(day)}</b>`+one(all[0]||it.raw); }
     else { const inv=all.reduce((a,p)=>a+ +p.b.valor,0), n=all.reduce((a,p)=>a+shares(p.b),0), now=n*cur;
-      html=`<b>${all.length} compres · ${fd(day)}</b>`+all.map((p,i)=>`<div class="sep"></div><span class="tsub">Compra ${i+1}</span>`+one(p)).join('')+
-        `<div class="sep"></div><span class="tsub">Total del dia</span><div class="row"><span>Invertit</span><b>${fmtE.format(inv)}</b></div><div class="row"><span>Preu mitjà</span><b>${fmtE.format(inv/n)} <span class="muted" style="font-weight:500">≈ ${fmtU.format(inv/n*all[0].fx)}</span></b></div><div class="row"><span>Accions</span><b>${fmtS.format(n)}</b></div><div class="row"><span>Ara val</span><b class="${cls(now-inv)}">${fmtE.format(now)} (${signE(now-inv)})</b></div>`; }
+      html=`<b>${all.length} compres${oneDay?' · '+fd(day):''}</b>`+all.map((p,i)=>`<div class="sep"></div><span class="tsub">Compra ${i+1}${oneDay?'':' · '+fd(p.b.data)}</span>`+one(p)).join('')+
+        `<div class="sep"></div><span class="tsub">Total${oneDay?' del dia':''}</span><div class="row"><span>Invertit</span><b>${fmtE.format(inv)}</b></div><div class="row"><span>Preu mitjà</span><b>${fmtE.format(inv/n)} <span class="muted" style="font-weight:500">≈ ${fmtU.format(inv/n*all[0].fx)}</span></b></div><div class="row"><span>Accions</span><b>${fmtS.format(n)}</b></div><div class="row"><span>Ara val</span><b class="${cls(now-inv)}">${fmtE.format(now)} (${signE(now-inv)})</b></div>`; }
   } else { const r=it.raw; html=`<b>${r.intra ? otherDay(r)+(r.open?'Obertura · ':'')+hhmm(r.t) : r.bar ? fd(r.d)+' · '+hhmm(r.t) : fd(r.d)+(r.live?' · '+hhmm(r.t):'')}</b><span class="num">${(r.intra||r.bar)?'Preu':(r.live?'Últim preu':'Tancament')}: ${fmtE.format(r.y)}</span><span class="num">En dòlars: ${r.est?'≈ ':''}${fmtU.format(r.usd)}</span>`; }
   el.innerHTML=html; el.style.opacity=1;
   const box=$('chartbox'), w=el.offsetWidth, h=el.offsetHeight;
-  const bx=it.element.x, by=it.element.y, br=(it.element.options&&it.element.options.radius)||10;
+  const bx=it.element.x, by=lineIt ? lineIt.element.y : it.element.y, br=10;
   let x=bx - w/2; x=Math.max(4, Math.min(box.clientWidth-w-4, x));
   // always above the finger: if there is no room inside the chart, it rises over the card's header (never under the finger, never over the text below the card)
   const card=box.closest('.card'), minY = card ? card.getBoundingClientRect().top - box.getBoundingClientRect().top + 8 : 0;
@@ -1483,12 +1578,18 @@ function drawChart(T, asc, maxV){
   const ink=cssv('--ink'), grid=cssv('--grid'), muted=cssv('--tick'), acc=cssv('--accent'), surf=cssv('--surface'), buyC=cssv('--buy'), ch2=cssv('--chart2');
   const desk=isDesk(), dayMode = range===1;
   lastDraw=[T, asc, maxV];
+  const port=portOn(), held=heldAt(), first=asc.length? asc[0].data : '', nowV = port ? T.val : T.cur; axF = port ? v=>fmtN0.format(v) : v=>fmtN.format(v);
+  const toPort=a=>{ for(const p of a){ const h=held(p.d); p.px=p.y; p.y*=h.sh; p.usd*=h.sh; if(!dayMode) p.inv=h.inv; } };
+  const tri=v=>(desk?5:4.5)+(desk?7:6)*Math.sqrt(Math.min(1,v/maxV));
+  // purchases that fall on the same point share one triangle
+  const mergeB=list=>{ const m=new Map(); for(const p of list){ const k=p.x.toFixed(2), g=m.get(k); if(g) g.bs.push(p.b); else m.set(k,{x:p.x,ly:p.ly,b:p.b,bs:[p.b],intra:p.intra}); }
+    return [...m.values()].map(g=>({...g,y:g.ly,r:tri(g.bs.reduce((a,b)=>a+ +b.valor,0))})).filter(g=>g.x>=minX-.3 && g.x<=maxX+.3).sort((a,c)=>c.r-a.r); };
   let line, lastX, minX, maxX, bub, vis, pcEur=null, xTick, xIdx=null;
   if(dayMode){
     // 1D: one session in 5-minute points. Earlier sessions sit to the left, one after the other (no nights, no weekends),
     // so dragging the chart sideways goes back day by day. x = slot: each session takes W slots (open + 78 five-minute bars + a small gap)
     const day0 = live ? live.day : T.curD, W=80; nowDay=day0;
-    const days=[...new Set(T.s.slice(-40).map(x=>x[0]).concat([day0]))].filter(d=>d<=day0).sort();
+    const days=[...new Set(T.s.slice(-40).map(x=>x[0]).concat([day0]))].filter(d=>d<=day0 && (!port || d>=first || d===day0)).sort();
     let sess=[]; for(const d of days){ const bars=sessionBars(d); if(d===day0 || bars.length>=2) sess.push({d,bars}); }
     sess=sess.slice(-30);
     line=[];
@@ -1497,6 +1598,7 @@ function drawChart(T, asc, maxV){
       if(o0) line.push({x:s0,y:o0/fx,usd:o0,t:open,d,intra:true,open:true,s0});
       S.bars.forEach(b=>line.push({x:s0+b.k+1,y:b.c/fx,usd:b.c,o:b.o/fx,h:b.h/fx,l:b.l/fx,t:b.t,d,intra:true,s0}));
       S.s0=s0; S.fx=fx; });
+    if(port) toPort(line);
     const cur=sess.length-1;
     minX=cur*W; maxX=minX+78; lastX=maxX;
     panMax=minX; panShift=Math.max(0,Math.min(panShift,panMax)); minX-=panShift; maxX-=panShift;
@@ -1504,13 +1606,14 @@ function drawChart(T, asc, maxV){
     const vi=Math.max(0,Math.min(cur,Math.round((minX+39)/W - 0.0001))), V=sess[vi];
     dayView = V ? V.d : day0;
     if(vi===cur && live && live.pc>0 && live.day===V.d) pcEur = live.pc/live.fx;
-    else if(vi>0){ const prev=line.filter(p=>p.d===sess[vi-1].d); if(prev.length) pcEur=prev[prev.length-1].y; }
+    else if(vi>0){ const prev=line.filter(p=>p.d===sess[vi-1].d); if(prev.length) pcEur=prev[prev.length-1].px||prev[prev.length-1].y; }
+    if(port && pcEur!=null) pcEur=dayBase(dayView,pcEur)||null;
     // purchases: each one on its own day, where the line touched its price (closest 5-minute point)
-    bub=asc.map(b=>{ const pts=line.filter(p=>p.d===b.data && !p.open); if(!pts.length) return null; const pr=+b.preu; let x=pts[0].x, bd=Infinity;
-      for(const p of pts){ const dd=Math.abs(p.y-pr); if(dd<bd){ bd=dd; x=p.x; } }
-      return {x,y:pr,r:(desk?6:5)+(desk?13:11)*Math.sqrt(b.valor/maxV),b,fx:fxOn(T.s,b.data),intra:true}; }).filter(Boolean);
-    vis=line.filter(p=>p.x>=minX && p.x<=maxX).map(p=>p.y).concat(bub.filter(p=>p.x>=minX && p.x<=maxX).map(p=>p.y));
-    if(simEur!=null) vis.push(simEur); if(!vis.length) vis.push(T.cur);
+    bub=mergeB(asc.map(b=>{ const pts=line.filter(p=>p.d===b.data && !p.open); if(!pts.length) return null; let q=pts[0], bd=Infinity;
+      for(const p of pts){ const dd=Math.abs((p.px??p.y)-b.preu); if(dd<bd){ bd=dd; q=p; } }
+      return {x:q.x,ly:q.y,b,intra:true}; }).filter(Boolean));
+    vis=line.filter(p=>p.x>=minX && p.x<=maxX).map(p=>p.y); if(port && pcEur) vis.push(pcEur);
+    if(simEur!=null && !port) vis.push(simEur); if(!vis.length) vis.push(nowV);
     // ticks: every hour (every 2 on a phone) and the date where a session starts
     const byX=new Map(line.map(p=>[p.x,p]));
     xIdx=line.filter(p=>p.x>=minX-0.01 && p.x<=maxX+0.01 && (p.open || (p.t%3600e3===0 && (desk || (Math.round(p.t/3600e3)%2===0))))).map(p=>p.x);
@@ -1533,6 +1636,7 @@ function drawChart(T, asc, maxV){
       // the newest bar of today follows the live price
       if(live && wk.length && wk[wk.length-1].d===live.day && wk[wk.length-1].bar){ const w=wk[wk.length-1]; w.y=live.eur; w.usd=live.usd; w.h=Math.max(w.h,live.eur); w.l=Math.min(w.l,live.eur); }
       line=wk; }
+    if(port){ line=line.filter(p=>p.d>=first); if(!line.length){ const l=T.s[T.s.length-1]; line=[{y:l[1].eur,usd:l[1].usd,d:l[0]}]; } toPort(line); }
     // x = position of the point, not the calendar: weekends and holidays leave no gap
     line.forEach((p,i)=>p.x=i);
     const lastD=line[line.length-1].d, cut = range===7 ? (()=>{ const ds=[...new Set(line.map(p=>p.d))]; return ds[Math.max(0,ds.length-5)]; })() : range ? new Date(ts(lastD)-range*DAY).toISOString().slice(0,10) : null;
@@ -1542,23 +1646,22 @@ function drawChart(T, asc, maxV){
     // dragging the chart sideways moves this window back in time (panShift, in points)
     panMax = minX; panShift = Math.max(0, Math.min(panShift, panMax)); minX -= panShift; maxX -= panShift;
     // each purchase sits on the line: on that day's point (the last trading day if it fell on a closed day); in 1S, on the bar of that day closest to the purchase price
-    bub=asc.map(b=>{ let pt=null;
-      if(range===7){ const ds=line.filter(p=>p.d===b.data && p.bar); if(ds.length){ let bd=Infinity; for(const p of ds){ const dd=Math.abs(p.y-b.preu); if(dd<bd){ bd=dd; pt=p; } } } }
+    bub=mergeB(asc.map(b=>{ let pt=null;
+      if(range===7){ if(!line.some(q=>q.d===b.data)) return null; const ds=line.filter(p=>p.d===b.data && p.bar); let bd=Infinity; for(const p of ds){ const dd=Math.abs((p.px??p.y)-b.preu); if(dd<bd){ bd=dd; pt=p; } } }
       if(!pt) for(const p of line){ if(p.d<=b.data) pt=p; else break; }
-      if(!pt) return null;
-      return {x:pt.x,y:pt.y,r:(desk?6:5)+(desk?13:11)*Math.sqrt(b.valor/maxV),b,fx:fxOn(T.s,b.data),intra:!!pt.bar}; }).filter(Boolean).sort((a,c)=>c.r-a.r);
-    if(range===7) bub=bub.filter(p=>line.some(q=>q.d===p.b.data));
-    vis=line.filter(p=>p.x>=minX && p.x<=maxX).map(p=>p.y).concat(bub.filter(p=>p.x>=minX && p.x<=maxX).map(p=>p.y)); if(T.avg && !(range && range<=7)) vis.push(T.avg); if(simEur!=null) vis.push(simEur);
+      return pt ? {x:pt.x,ly:pt.y,b,intra:!!pt.bar} : null; }).filter(Boolean));
+    const seen=line.filter(p=>p.x>=minX && p.x<=maxX); vis=seen.map(p=>p.y);
+    if(!(range && range<=7)){ if(port) seen.forEach(p=>vis.push(p.inv)); else if(T.avg) vis.push(T.avg); } if(simEur!=null && !port) vis.push(simEur);
     // ticks: the start of each day in 1S, evenly spaced days otherwise
     const i0=Math.ceil(minX), n=Math.max(1,Math.floor(maxX)-i0+1), want=desk?8:4, step=Math.max(1,Math.ceil(n/want));
     xIdx = range===7 ? line.filter((p,i)=>i>=minX && i<=maxX && (i===0 || line[i-1].d!==p.d)).map(p=>p.x) : line.filter((p,i)=>i>=i0 && i<=maxX && (i-i0)%step===0).map(p=>p.x);
     xTick=v=>{ const p=line[Math.round(v)]; if(!p) return ''; const [,mm,dd]=p.d.split('-'); return `${+dd}/${+mm}`; };
     minX = minX - 0.6;
   }
-  $('lgPrice').className = chartStyle==='velas' ? 'sw-c' : 'sw-l'; $('lgAvg').hidden = dayMode; $('lgBuy').hidden = dayMode && !bub.length; $('lgPc').hidden = !(dayMode && pcEur);
+  $('lgPriceT').textContent = port ? 'Valor' : 'Preu'; $('lgAvgT').textContent = port ? 'Invertit' : 'El teu preu mitjà'; $('lgPrice').className = velasOn() ? 'sw-c' : 'sw-l'; $('lgAvg').hidden = dayMode || (port && range===7); $('lgBuy').hidden = !bub.length; $('lgPc').hidden = !(dayMode && pcEur);
   // ---- candles ----
   candles = [];
-  if(chartStyle==='velas'){
+  if(velasOn()){
     if(dayMode){
       if(line.length>=2){ const m=new Map();
         for(const p of line){ if(p.open) continue; const kk=Math.floor((p.x-p.s0-1)/3), key=p.s0+':'+kk, o=p.o??p.y, h=p.h??p.y, l=p.l??p.y, g=m.get(key);
@@ -1580,27 +1683,29 @@ function drawChart(T, asc, maxV){
     const back = dayMode ? dayView!==nowDay : panShift>0.5;
     headBase = bp ? {eur: bp.eur!=null ? bp.eur : bp.y, lbl: dayMode ? (dayView===nyDay(Date.now()) ? RANGE_LBL[1] : fds(dayView)) : RANGE_LBL[range]} : null;
     const PL=priceLabel(T), q = back ? line.filter(p=> dayMode ? p.d===dayView : p.x<=lastX-panShift+.01).pop() : null;
-    headDef = q ? {eur:q.y, usd:q.usd, est:q.est, pan:true, when: dayMode ? fd(q.d)+' · '+hhmm(q.t) : 'Fins al '+fd(q.d)}
-      : {eur:T.cur, usd:T.curO.usd, est:T.curO.est, fresh:PL.fresh, when: T.curO.live ? STATE_LBL[marketState()]+' · '+whenFmt(T.curO.t) : 'Tancament del '+fd(T.curD)};
-    if(q) $('hExt').hidden=true; else paintExt(T);
+    headDef = q ? {eur:q.y, usd:q.usd, est:q.est, inv:q.inv, pan:true, when: dayMode ? fd(q.d)+' · '+hhmm(q.t) : 'Fins al '+fd(q.d)}
+      : {eur:nowV, usd:nowV*T.curO.fx, est:T.curO.est, inv: port&&!dayMode ? T.inv : null, fresh:PL.fresh, when: T.curO.live ? STATE_LBL[marketState()]+' · '+whenFmt(T.curO.t) : 'Tancament del '+fd(T.curD)};
+    if(q || port) $('hExt').hidden=true; else paintExt(T);
     if(!$('hPriceRow').classList.contains('scrub')) paintHead(headDef);
   }
-  const lo=Math.min(...vis), hi=Math.max(...vis), boxH=Math.max(150, ($('chartbox').clientHeight||240)-40);
-  const pad = Math.max((hi-lo)*.08, bub.length ? (hi-lo)*((desk?19:16)+4)/boxH : 0) || 1;
-  const velas = chartStyle==='velas' && candles.length>0;
+  // the triangles live in their own strip under the prices
+  const lo=Math.min(...vis), hi=Math.max(...vis), boxH=Math.max(150, ($('chartbox').clientHeight||240)-42), sp=(hi-lo)||Math.abs(hi)*.05||1, strip=bub.length ? (desk?30:26) : 0;
+  const yMax=hi+sp*.08, total=(sp*1.16)/(1-strip/boxH), yMin=yMax-total, floorY=yMin+total*strip/boxH;
+  bub.forEach(p=>{ p.y=yMin+total*(4+p.r*.5)/boxH; });
+  const velas = velasOn() && candles.length>0;
   const lc1=cssv('--lc1'), lc2=cssv('--lc2');
-  curTag = headDef.pan ? {v:T.cur, col:cssv('--muted')} : headBase ? {v:T.cur, col: T.cur>=headBase.eur ? cssv('--up') : cssv('--down')} : {v:T.cur, col:ink};
+  curTag = headDef.pan ? {v:nowV, col:cssv('--muted')} : headBase || headDef.inv!=null ? {v:nowV, col: nowV>=(headDef.inv!=null ? headDef.inv : headBase.eur) ? cssv('--up') : cssv('--down')} : {v:nowV, col:ink};
   const data={datasets:[
-    {type:'bubble',label:'Compres',clip:false,data:bub,backgroundColor:buyC+'E6',borderColor:acc,borderWidth:1.5,hoverBorderColor:acc,hoverBorderWidth:2.5,hoverRadius:4,order:0,
+    {type:'bubble',label:'Compres',clip:false,data:bub,pointStyle:'triangle',backgroundColor:buyC,borderColor:cssv('--pop2'),borderWidth:1,hoverBackgroundColor:acc,hoverBorderColor:acc,hoverRadius:2,order:0,
       animations: animMode==='none' ? {} : {radius:{from:0,duration:700,easing:'easeOutBack',delay:(c)=>c.type==='data'? (animMode==='first'?650:200)+c.dataIndex*110 : 0}}},
     {type:'line',label:'Preu',data:line,
       borderColor: velas ? 'transparent' : (c)=>{ const {ctx,chartArea}=c.chart; if(!chartArea) return lc2; const g=ctx.createLinearGradient(chartArea.left,0,chartArea.right,0); g.addColorStop(0,lc1); g.addColorStop(1,lc2); return g; },
       borderWidth:2, borderCapStyle:'round', borderJoinStyle:'round', cubicInterpolationMode:'monotone', tension:0.35,
       pointRadius:(c)=> !velas && dayMode && line.length<=2 ? 4 : 0, pointBackgroundColor:lc2, pointHoverRadius:0, order:2,
-      fill: velas ? false : 'origin',
-      backgroundColor:(c)=>{const {ctx,chartArea}=c.chart; if(!chartArea) return 'transparent'; const g=ctx.createLinearGradient(0,chartArea.top,0,chartArea.bottom); g.addColorStop(0,lc2+'4D'); g.addColorStop(.6,lc2+'12'); g.addColorStop(1,lc2+'00'); return g;}},
-    {type:'line',label:'Mitjà',data: dayMode ? (pcEur?[{x:minX,y:pcEur},{x:maxX,y:pcEur}]:[]) : (T.avg?[{x:minX,y:T.avg},{x:maxX,y:T.avg}]:[]),borderColor:ink+'CC',borderWidth:1.5,borderDash:[2,3],pointRadius:0,pointHoverRadius:0,order:1},
-    {type:'line',label:'Suposat',data:simEur!=null?[{x:minX,y:simEur},{x:maxX,y:simEur}]:[],borderColor:ch2,borderWidth:2,borderDash:[6,4],pointRadius:0,pointHoverRadius:0,order:1}
+      fill: velas ? false : port && range!==7 ? {target:2, above:cssv('--up')+'26', below:cssv('--down')+'26'} : 'start',
+      backgroundColor: port && range!==7 ? 'transparent' : (c)=>{const {ctx,chartArea}=c.chart; if(!chartArea) return 'transparent'; const g=ctx.createLinearGradient(0,chartArea.top,0,chartArea.bottom); g.addColorStop(0,lc2+'4D'); g.addColorStop(.6,lc2+'12'); g.addColorStop(1,lc2+'00'); return g;}},
+    {type:'line',label:'Mitjà',data: dayMode ? (pcEur?[{x:minX,y:pcEur},{x:maxX,y:pcEur}]:[]) : port ? line.map(p=>({x:p.x,y:p.inv})).concat([{x:maxX,y:T.inv}]) : (T.avg?[{x:minX,y:T.avg},{x:maxX,y:T.avg}]:[]),stepped:port && !dayMode,borderColor:ink+'CC',borderWidth:1.5,borderDash:[2,3],pointRadius:0,pointHoverRadius:0,order:1},
+    {type:'line',label:'Suposat',data:simEur!=null&&!port?[{x:minX,y:simEur},{x:maxX,y:simEur}]:[],borderColor:ch2,borderWidth:2,borderDash:[6,4],pointRadius:0,pointHoverRadius:0,order:1}
   ]};
   const options={responsive:true,maintainAspectRatio:false,
     animation: animMode==='none' ? false : {duration: animMode==='first'?900:550, easing:'easeOutQuart'},
@@ -1608,16 +1713,16 @@ function drawChart(T, asc, maxV){
     events:['mousemove','mouseout','click','touchstart','touchmove','touchend'],
     interaction:{mode:'cartera',intersect:false}, layout:{padding:{top:16,right:2,bottom:4}},
     scales:{
-      x:{type:'linear',min:minX,max:maxX,grid:{display: chartStyle==='velas', color:grid,drawTicks:false},border:{display:false,dash:[]},
+      x:{type:'linear',min:minX,max:maxX,grid:{display: velasOn(), color:grid,drawTicks:false},border:{display:false,dash:[]},
         ticks:{color:muted,font:{family:"'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",size:11},maxRotation:0,autoSkip:!xIdx,maxTicksLimit:xIdx?undefined:(desk?10:5),callback:xTick},
         afterBuildTicks: xIdx ? (ax=>{ ax.ticks=xIdx.map(v=>({value:v})); }) : undefined},
-      y:{position:'right',min: +(lo-pad).toFixed(2), max: +(hi+pad).toFixed(2),grid:{color:grid,drawTicks:false},border:{display:false,dash:[]},ticks:{includeBounds:false,color:muted,font:{family:"'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",size:11},maxTicksLimit:7,padding:6,callback:v=>fmtN.format(v)}}
+      y:{position:'right',min:yMin, max:yMax,grid:{color:c=>c.tick && c.tick.value<floorY ? 'transparent' : grid,drawTicks:false},border:{display:false,dash:[]},ticks:{includeBounds:false,color:muted,font:{family:"'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",size:11},maxTicksLimit:7,padding:6,callback:v=>v<floorY || Math.abs(v-nowV)<total*.045 ? '' : axF(v)}}
     },
     plugins:{legend:{display:false},tooltip:{enabled:false,external:externalTip}}
   };
   if(animMode!=='none'){ const cv=$('chart'); cv.classList.remove('reveal'); void cv.offsetWidth; cv.classList.add('reveal'); }
   if(chart){ chart.data=data; chart.options=options; chart.update(animMode==='none'?'none':undefined); }
-  else chart=new Chart($('chart'),{data,options,plugins:[touchGate,glowPlugin,candlePlugin,crosshair]});
+  else chart=new Chart($('chart'),{data,options,plugins:[touchGate,glowPlugin,candlePlugin,crosshair,buyPlugin]});
 }
 // ---------- gestures on the chart ----------
 // finger: drag sideways = move back/forward in time; hold still ~½ s = price line and purchase cards (as before); a quick tap still shows what is under it
@@ -1730,6 +1835,13 @@ function renderBtc(){
   $('ampNote').textContent = `Real = rendiment d'ASST ÷ rendiment de BTC ${sub} (${fmtP.format(ra)} ÷ ${fmtP.format(rb)}).` + (okRatio?'':' Ara no es pot calcular: BTC gairebé no s\'ha mogut o van en sentit contrari.');
   $('bTitle').textContent = `Rendiment ${sub}`;
   drawBtc(pts, a0, b0);
+  // every period at once, always up to today
+  const E=full[full.length-1], rowsB=[[7,'1 setmana'],[30,'1 mes'],[90,'3 mesos'],[182,'6 mesos'],[0,'Tot']].map(([n,l])=>{ const from=n? new Date(Date.parse(lastDay+'T12:00:00Z')-n*DAY).toISOString().slice(0,10) : full[0].d;
+    if(n && from<full[0].d) return null; const S=full.find(p=>p.d>=from); return S && S!==E ? {l: n? l : `Des del ${fds(S.d)}`, a:E.a/S.a-1, b:E.b/S.b-1} : null; }).filter(Boolean);
+  const mx=Math.max(.01,...rowsB.flatMap(r=>[Math.abs(r.a),Math.abs(r.b)])), neg=rowsB.some(r=>r.a<0||r.b<0), posi=rowsB.some(r=>r.a>=0||r.b>=0), wins=rowsB.filter(r=>r.a>r.b).length;
+  const bar=(v,c,w)=>{ const x=`<i style="width:calc((100% - 58px)*${(Math.abs(v)/mx).toFixed(4)});background:${c}"></i>`, t=`<span class="${w?'w':''}">${fmtP1.format(v)}</span>`; return `<div class="bb-l">${neg?`<div class="bb-n">${v<0?t+x:''}</div>`:''}${posi?`<div class="bb-p">${v>=0?x+t:''}</div>`:''}</div>`; };
+  $('bbSum').textContent = wins===rowsB.length ? 'ASST guanya en tots els períodes' : wins===0 ? 'Bitcoin guanya en tots els períodes' : `ASST guanya en ${wins} de ${rowsB.length} períodes`;
+  $('bbRows').innerHTML = rowsB.map(r=>`<div class="bb-r"><span class="bb-k">${r.l}</span><div class="bb-v ${neg&&posi?'mid':''}">${bar(r.a,'var(--asst-c)',r.a>r.b)}${bar(r.b,'var(--btc-c)',r.b>=r.a)}</div></div>`).join('');
 }
 function btcTipFn(ctx){
   const t=ctx.tooltip, el=$('btcTip'); if(!t || t.opacity===0){ el.style.opacity=0; return; }
@@ -1826,6 +1938,29 @@ async function refreshSata(){
 function openObj(){ renderObj(); refreshSata(); }
 const okMonth = ym => /^\d{4}-(0[1-9]|1[0-2])$/.test(ym||'');
 const monthLbl = ym => { if(!okMonth(ym)) return ''; const [y,m]=ym.split('-'); return new Intl.DateTimeFormat('ca-ES',{month:'short',year:'numeric'}).format(new Date(+y,+m-1,1)); };
+// where you stand with your own buying rules (used by the goals page and by the summary at the top)
+const ST_TXT={buy:'toca comprar',stop:'límit assolit',wait:'encara no toca'}, ST_CLS={buy:'pos',stop:'neg',wait:'warn'};
+function buyState(T){ const O=OBJ, ym=today().slice(0,7), month=buys.filter(b=>b.data.slice(0,7)===ym).reduce((a,b)=>a+ +b.valor,0);
+  const last=[...buys].sort(byDate).pop();
+  const lastP = last ? +last.preu : null, chg = lastP ? T.cur/lastP-1 : null;
+  const days = last ? Math.max(0,Math.round((Date.parse(today())-Date.parse(last.data))/DAY)) : null;
+  const s5 = T.s.length>5 ? T.s[T.s.length-6][1].eur : null, rise5 = s5 ? T.cur/s5-1 : null;
+  const force = last ? new Date(Date.parse(last.data)+O.maxDays*DAY).toISOString().slice(0,10) : null;
+  const target = lastP ? lastP*(1-O.drop/100) : null;
+  let st='wait', advice='', next='';
+  if(O.monthMax && month>=O.monthMax){ st='stop'; advice=`Aquest mes ja has arribat al màxim (${fmtE0.format(O.monthMax)}).`; }
+  else if(O.totalMax && T.inv>=O.totalMax){ st='stop'; advice=`Has arribat al topall total de ${fmtE0.format(O.totalMax)}.`; }
+  else if(rise5!=null && O.noRise && rise5*100>=O.noRise){ st='wait'; advice=`Ha pujat ${fmtP.format(rise5)} en 5 dies: millor esperar.`; }
+  else if(chg!=null && -chg*100>=O.drop){ st='buy'; const dbl = O.double && -chg*100>=O.double; advice=`Ha baixat ${fmtP.format(chg)} des de l'última compra: toca comprar ${fmtE0.format(O.amount*(dbl?2:1))}${dbl?' (el doble)':''}.`; }
+  else if(days!=null && days>=O.maxDays){ st='buy'; advice=`Fa ${days} dies que no compres: toca comprar ${fmtE0.format(O.amount)} igualment.`; }
+  else if(!last){ st='buy'; advice=`Encara no tens compres: pots començar amb ${fmtE0.format(O.amount)}.`; }
+  else { next=`Pròxima compra: a ${fmtE.format(target)} o el ${fds(force)}`; advice = `Tocarà comprar si baixa a ${fmtE.format(target)} o el ${fds(force)}, el que passi primer.`; }
+  if(O.monthMax && st==='buy' && month+O.amount>O.monthMax) advice += ` Et queden ${fmtE0.format(Math.max(0,O.monthMax-month))} aquest mes.`;
+  return {st,advice,next,month,last,lastP,chg,days,force,target,rise5}; }
+function renderStrip(T){ const S=buyState(T), gs=+OBJ.goalShares||0, n0=new Intl.NumberFormat('ca-ES',{maximumFractionDigits:0});
+  $('gsT').textContent = gs ? `${n0.format(Math.floor(T.sh))} de ${n0.format(gs)} accions` : 'Objectius'; $('gsBar').style.width=(gs? Math.min(100,T.sh/gs*100) : 0)+'%';
+  $('gsS').textContent=ST_TXT[S.st]; $('gsS').className='pill '+ST_CLS[S.st]; $('gsN').textContent = S.next || S.advice; }
+$('goalStrip').addEventListener('click',()=>{ document.querySelector(isDesk() ? '#pageNav button[data-p="obj"]' : '#tabbar button[data-v="vObj"]').click(); });
 function renderObj(){
   if(!objVisible()) return; const T=totals(); if(!T || !T.cur) return; const O=OBJ;
   const setBar=(id,f,over)=>{ const el=$(id); el.style.width=Math.max(0,Math.min(100,f*100))+'%'; el.classList.toggle('over',!!over); };
@@ -1844,31 +1979,16 @@ function renderObj(){
     $('oEtaN').textContent = `${fmtE0.format(O.weekly)}/setmana a ${fmtE.format(T.cur)}`; }
   else { $('oEta').textContent = gs<=sh ? 'Fet' : '–'; $('oEta').className='v'; $('oEtaN').textContent=''; }
   // money limits
-  const ym=today().slice(0,7), month=buys.filter(b=>b.data.slice(0,7)===ym).reduce((a,b)=>a+ +b.valor,0);
+  const {st,advice,month,last,lastP,chg,days,force,target,rise5}=buyState(T);
   $('oMonth').textContent = `${fmtE0.format(month)} / ${fmtE0.format(O.monthMax||0)}`; setBar('oMonthBar', O.monthMax? month/O.monthMax : 0, O.monthMax && month>O.monthMax);
   $('oTotal').textContent = `${fmtE0.format(T.inv)} / ${fmtE0.format(O.totalMax||0)}`; setBar('oTotalBar', O.totalMax? T.inv/O.totalMax : 0, O.totalMax && T.inv>O.totalMax);
   $('oReserve').textContent = O.reserve ? `Reserva intocable: ${O.reserve}` : '';
   // buying rules: where you stand
-  const last=[...buys].sort(byDate).pop();
-  const lastP = last ? +last.preu : null, chg = lastP ? T.cur/lastP-1 : null;
-  const days = last ? Math.max(0,Math.round((Date.parse(today())-Date.parse(last.data))/DAY)) : null;
-  const s5 = T.s.length>5 ? T.s[T.s.length-6][1].eur : null, rise5 = s5 ? T.cur/s5-1 : null;
   $('oChg').textContent = chg==null ? '–' : fmtP.format(chg); $('oChg').className='v '+(chg==null?'':cls(chg));
   $('oChgN').textContent = lastP ? `última compra a ${fmtE.format(lastP)}` : 'encara no hi ha compres';
   $('oDays').textContent = days==null ? '–' : `${days} / ${O.maxDays}`;
-  const force = last ? new Date(Date.parse(last.data)+O.maxDays*DAY).toISOString().slice(0,10) : null;
   $('oDaysN').textContent = force ? (days>=O.maxDays ? `tocava comprar el ${fds(force)}` : `compra igualment el ${fds(force)}`) : '';
-  const target = lastP ? lastP*(1-O.drop/100) : null;
-  let st='wait', advice='';
-  if(O.monthMax && month>=O.monthMax){ st='stop'; advice=`Aquest mes ja has arribat al màxim (${fmtE0.format(O.monthMax)}).`; }
-  else if(O.totalMax && T.inv>=O.totalMax){ st='stop'; advice=`Has arribat al topall total de ${fmtE0.format(O.totalMax)}.`; }
-  else if(rise5!=null && O.noRise && rise5*100>=O.noRise){ st='wait'; advice=`Ha pujat ${fmtP.format(rise5)} en 5 dies: millor esperar.`; }
-  else if(chg!=null && -chg*100>=O.drop){ st='buy'; const dbl = O.double && -chg*100>=O.double; advice=`Ha baixat ${fmtP.format(chg)} des de l'última compra: toca comprar ${fmtE0.format(O.amount*(dbl?2:1))}${dbl?' (el doble)':''}.`; }
-  else if(days!=null && days>=O.maxDays){ st='buy'; advice=`Fa ${days} dies que no compres: toca comprar ${fmtE0.format(O.amount)} igualment.`; }
-  else if(!last){ st='buy'; advice=`Encara no tens compres: pots començar amb ${fmtE0.format(O.amount)}.`; }
-  else { advice = `Tocarà comprar si baixa a ${fmtE.format(target)} o el ${fds(force)}, el que passi primer.`; }
-  if(O.monthMax && st==='buy' && month+O.amount>O.monthMax) advice += ` Et queden ${fmtE0.format(Math.max(0,O.monthMax-month))} aquest mes.`;
-  const sEl=$('oState'); sEl.textContent = st==='buy' ? 'toca comprar' : st==='stop' ? 'límit assolit' : 'encara no toca'; sEl.className='pill '+(st==='buy'?'pos':st==='stop'?'neg':'warn');
+  const sEl=$('oState'); sEl.textContent=ST_TXT[st]; sEl.className='pill '+ST_CLS[st];
   $('oAdvice').textContent = advice;
   const li=(ic,txt,val,c)=>`<li class="${c||''}"><span class="oic" aria-hidden="true">${ic}</span><span class="otx">${txt}</span>${val?`<span class="tk">${val}</span>`:''}</li>`;
   const I={down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 8 8"/><path d="M21 11v6h-6"/></svg>',
@@ -1903,7 +2023,7 @@ $('objEdit').addEventListener('click',()=>{ OBJ_FIELDS.forEach(([i,k])=>{ $(i).v
 $('objSheet').addEventListener('submit',async e=>{ e.preventDefault();
   OBJ_FIELDS.forEach(([i,k])=>{ const el=$(i), v=el.value.trim(); OBJ[k] = (el.type==='number') ? (v===''?null:+v) : v; });
   ['goalShares','monthMax','totalMax','drop','maxDays','amount','double','noRise','sataMin','maxPct','weekly'].forEach(k=>{ if(OBJ[k]==null) OBJ[k]=OBJ_DEF[k]; });
-  const ok=await saveObj(); closeSheets(); renderObj(); if(ok) toast('Objectius desats.'); });
+  const ok=await saveObj(); closeSheets(); renderObj(); renderStrip(totals()); if(ok) toast('Objectius desats.'); });
 function paintTitle(){ const b=btcVisible(); $('pgTitle').innerHTML = b ? 'BTC <em>vs</em> ASST' : '<em>Cartera</em> ASST'; $('pgTk').textContent = b ? 'Rendiment comparat' : 'Nasdaq: ASST'; }
 // desktop page switch
 document.querySelectorAll('#pageNav button').forEach(b=>b.addEventListener('click',()=>{
@@ -1985,9 +2105,10 @@ function openBuy(b){
   openSheet('buySheet'); if(!b && isDesk()) setTimeout(()=>$('bSh').focus(),350);
 }
 $('addBtn').addEventListener('click',()=>openBuy(null));
-$('blist').addEventListener('click',e=>{ const c=e.target.closest('.bcard'); if(c) openBuy(buys.find(b=>b.id===c.dataset.id)); });
-$('btb').addEventListener('click',e=>{ const r=e.target.closest('tr'); if(r) openBuy(buys.find(b=>b.id===r.dataset.id)); });
-$('btb').addEventListener('keydown',e=>{ if(e.key==='Enter'){ const r=e.target.closest('tr'); if(r) openBuy(buys.find(b=>b.id===r.dataset.id)); } });
+$('blist').addEventListener('click',e=>{ const h=e.target.closest('.mhead'); if(h) return toggleMonth(h.dataset.m,'blist'); const c=e.target.closest('.bcard'); if(c) openBuy(buys.find(b=>b.id===c.dataset.id)); });
+const rowAct=e=>{ const r=e.target.closest('tr'); if(!r) return; if(r.dataset.m) toggleMonth(r.dataset.m,'btb'); else openBuy(buys.find(b=>b.id===r.dataset.id)); };
+$('btb').addEventListener('click',rowAct);
+$('btb').addEventListener('keydown',e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); rowAct(e); } });
 
 $('buySheet').addEventListener('submit', async e=>{
   e.preventDefault();
@@ -2003,7 +2124,7 @@ $('buySheet').addEventListener('submit', async e=>{
   const q = editing ? sb.from('compres').update(rec).eq('id',editing) : sb.from('compres').insert(rec);
   const {error} = await q; $('bSave').disabled=false;
   if(error){ m.textContent="No s'ha pogut desar: "+error.message; return; }
-  haptic(14); closeSheets(); toast(editing?'Compra actualitzada.':'Compra afegida.'); listSig=''; await loadData(); flash(['tInv','hVal']);
+  if(openMonths) openMonths.add(rec.data.slice(0,7)); haptic(14); closeSheets(); toast(editing?'Compra actualitzada.':'Compra afegida.'); listSig=''; await loadData(); flash(['tInv','hVal']);
 });
 $('bDel').addEventListener('click', async ()=>{
   const b=$('bDel');
@@ -2025,7 +2146,7 @@ function wipeSession(){ try{ [localStorage, sessionStorage].forEach(st=>Object.k
 function toLogin(){
   if(typeof liveTimer!=='undefined') clearInterval(liveTimer);
   try{ ['dades','objectius'].forEach(k=>localStorage.removeItem(k)); }catch(e){}
-  user=null; buys=[]; prices=[]; live=null; liveFx=null; avKey=''; fhKey=''; tdKey=''; listSig=''; ampRatio=null; ampDate=null; btcLive=null; OBJ={...OBJ_DEF,checks:{...OBJ_DEF.checks}};
+  user=null; buys=[]; prices=[]; live=null; liveFx=null; avKey=''; fhKey=''; tdKey=''; listSig=''; openMonths=null; ampRatio=null; ampDate=null; btcLive=null; OBJ={...OBJ_DEF,checks:{...OBJ_DEF.checks}};
   closeSheets(); $('lPass').value=''; $('lMsg').textContent='';
   setTimeout(()=>{ showLogin(); $('appView').classList.add('loading'); },320);
 }
@@ -2038,6 +2159,9 @@ $('logoutBtn').addEventListener('click', async ()=>{
 });
 
 // ---------- simulator ----------
+{ let raf=0; const R=$('simR');
+  R.addEventListener('input',()=>{ $('simVal').value=(+R.value).toFixed(2); if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; numNow=true; try{ if(isDesk()) render(); else renderSim(totals()); }finally{ numNow=false; } }); });
+  R.addEventListener('change',()=>{ haptic(); $('simVal').value=(+R.value).toFixed(2); render(); }); }
 let simT; $('simVal').addEventListener('input',()=>{ clearTimeout(simT); simT=setTimeout(render,120); });
 document.querySelectorAll('#curSeg button').forEach(b=>b.addEventListener('click',()=>{
   if(b.dataset.c===simCur) return; const fx=totals().curO.fx, raw=parseFloat($('simVal').value);
@@ -2153,7 +2277,7 @@ async function refreshLive(loud){
 function startLiveTimer(){ clearInterval(liveTimer); liveTimer=setInterval(async ()=>{ if(document.visibilityState==='visible' && user){ await refreshLive(); if(await refreshBars()) render(); if(btcVisible() && fhKey){ await refreshBtcLive(); renderBtc(); } } }, 60e3); }
 startLiveTimer();
 function showApp(){ $('loginView').hidden=true; $('appView').hidden=false; $('tabbar').hidden=false;
-  let i=0; document.querySelectorAll('#vBtc .coin, #vBtc .band, #vBtc .btcchart, #vBtc .amp, #appView .top, #vInici .hero, #vInici .tile, #vInici .chartcard, #vInici .updline, .bwrap .sectionhead, .bwrap .card.sum, .simwrap > *, .simres .tile').forEach(el=>{ el.classList.add('stg'); el.style.setProperty('--i', i++ % 12); });
+  let i=0; document.querySelectorAll('#vBtc .coin, #vBtc .band, #vBtc .btcchart, #vBtc .btcbars, #vBtc .amp, #appView .top, #vInici .hero, #vInici .tile, #goalStrip, #vInici .chartcard, #vInici .updline, .bwrap .sectionhead, .bwrap .card.sum, .simwrap > *, .simres .tile').forEach(el=>{ el.classList.add('stg'); el.style.setProperty('--i', i++ % 12); });
   requestAnimationFrame(()=>{ placeThumbs(); placeInd(); }); }
 function showLogin(msg){ $('appView').hidden=true; $('tabbar').hidden=true; $('loginView').hidden=false; if(msg){ $('lMsg').className='msg err'; $('lMsg').textContent=msg; } }
 $('loginForm').addEventListener('submit', async e=>{

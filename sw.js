@@ -1,6 +1,6 @@
 // Service worker: guarda la "closca" de l'app perquè s'obri ràpid i sense connexió.
 // Les dades (Supabase) i els preus sempre es demanen a la xarxa.
-const VERSIO='cartera-v15';
+const VERSIO='cartera-v16';
 const CLOSCA = ['./', './index.html', './config.js', './manifest.webmanifest', './lib/supabase.js', './lib/chart.umd.js',
   './icones/icona-192.png', './icones/icona-512.png', './icones/apple-touch-icon.png'];
 const FONTS = ['fonts.googleapis.com','fonts.gstatic.com'];
