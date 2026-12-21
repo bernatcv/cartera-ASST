@@ -397,7 +397,6 @@ label.f{font-size:11px;letter-spacing:.88px;text-transform:uppercase;font-weight
 :root:not([data-theme="dark"]) .seg button[aria-pressed="true"]{color:#F2EDE3}
 /* buttons */
 .btn{border-radius:6px;background:var(--cream);color:#161616;font-weight:600;letter-spacing:.3px}
-:root:not([data-theme="dark"]) .btn{background:#161616;color:#F2EDE3}
 .btn.accent{background:transparent;color:var(--accent);border:.8px solid var(--accent);text-transform:uppercase;letter-spacing:1.6px;font-size:13px}
 .btn.ghost{background:transparent;color:var(--ink);border:.8px solid var(--line)}
 .btn.danger{background:transparent}
@@ -682,6 +681,18 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
 #objSheet .fgrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
 /* five tabs on the phone */
 @media (max-width:899px){ :root .tabbar button{flex:1 1 0;min-width:0;padding:6px 4px;font-size:10px;white-space:nowrap} }
+/* ---- repàs general ---- */
+:root:not([data-theme="dark"]){--muted:#69665e;--tick:#69665e;--good:#0a7d12;--bad:#c4302f;--up:#0c930c}
+:root:not([data-theme="dark"]) :is(.caps,.pr-k,.taxhead>.lbl,.tip .tsub,.coin .nm){color:var(--accent2)}
+.sheet{overscroll-behavior:contain} .sheet:focus{outline:none}
+:is(.btn,.ibtn,.chip,.bcard,.seg button,.tabbar button,.olist li.chk,.btable tr):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sw-c{width:14px!important;height:9px!important;border-radius:2px;background:linear-gradient(90deg,var(--up) 0 45%,transparent 45% 55%,var(--down) 55%)!important}
+.sumstrip>div{min-width:0} .sumstrip .v{white-space:nowrap} .olist .tk{max-width:45%;text-align:right}
+.ocard .caps{padding:0} .ocard{gap:8px} .ocard .tiles.o2{margin:4px 0 2px} .orow{align-items:center} .orow .tk{text-align:right}
+.orow .tk:first-child{text-align:left}
+@media (max-width:899px){ html.sheet-open{overflow:hidden} input.f,select.f{font-size:16px} } /* 16px: the iPhone doesn't zoom in when typing */
+@media (min-width:900px){ .ogrid .ocard{margin-bottom:0;height:100%;align-content:start} .ogrid{align-items:stretch} .brand h1{min-width:144px} .brand .tk{min-width:128px} }
+@media (max-width:350px){ .tabbar .wide{display:none} }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -754,7 +765,7 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
       </div>
       <div class="chartbox" id="chartbox"><canvas id="chart" aria-label="Preu d'ASST en euros amb les teves compres marcades"></canvas><div class="tip" id="tip" style="opacity:0"></div><div class="daynote" id="dayNote" hidden></div></div>
       <div class="legend">
-        <span><i class="sw-l"></i>Preu</span><span id="lgAvg"><i class="sw-a"></i>El teu preu mitjà</span><span id="lgBuy"><i class="sw-d"></i>Compres (mida = import)</span><span id="lgSim" hidden><i class="sw-s"></i>Preu suposat</span><span id="lgPc" hidden><i class="sw-a"></i>Tancament anterior</span>
+        <span><i class="sw-l" id="lgPrice"></i>Preu</span><span id="lgAvg"><i class="sw-a"></i>El teu preu mitjà</span><span id="lgBuy"><i class="sw-d"></i>Compres (mida = import)</span><span id="lgSim" hidden><i class="sw-s"></i>Preu suposat</span><span id="lgPc" hidden><i class="sw-a"></i>Tancament anterior</span>
       </div>
     </div>
     <div class="updline" id="updLine"></div>
@@ -922,21 +933,21 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
   <span class="ind" id="tabInd" aria-hidden="true"></span>
   <button type="button" data-v="vInici" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Inici</button>
   <button type="button" data-v="vCompres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>Compres</button>
-  <button type="button" data-v="vBtc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 3 4-6 5 4"/><path d="M3 7l5 3 4-4 4 5 5-3" opacity=".5"/></svg>BTC vs ASST</button>
+  <button type="button" data-v="vBtc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 3 4-6 5 4"/><path d="M3 7l5 3 4-4 4 5 5-3" opacity=".5"/></svg><span>BTC<span class="wide"> vs ASST</span></span></button>
   <button type="button" data-v="vSim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Simulador</button>
   <button type="button" data-v="vObj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Objectius</button>
 </nav>
 
 <!-- ============ SHEETS ============ -->
 <div class="scrim" id="scrim" hidden></div>
-<form class="sheet" id="buySheet" hidden autocomplete="off" aria-labelledby="buyTitle">
+<form class="sheet" id="buySheet" role="dialog" aria-modal="true" tabindex="-1" hidden autocomplete="off" aria-labelledby="buyTitle">
   <span class="grab"></span>
   <div class="sheethead"><h3 id="buyTitle">Nova compra</h3><button class="btn ghost" type="button" data-close style="min-height:40px">Cancel·la</button></div>
   <div class="bperf" id="bPerf" hidden></div>
   <div class="fgrid">
     <label class="f full" for="bDate">Data<input class="f" id="bDate" type="date" required></label>
-    <label class="f full" for="bSh">Num. accions<input class="f" id="bSh" type="number" step="0.000001" min="0.000001" inputmode="decimal" placeholder="24,788872" required></label>
-    <label class="f" for="bPrice">Preu ASST (€)<input class="f" id="bPrice" type="number" step="0.0001" min="0.0001" inputmode="decimal" placeholder="20,13" required><span class="usdh" id="bPriceU"></span></label>
+    <label class="f full" for="bSh">Num. accions<input class="f" id="bSh" type="number" step="any" min="0" inputmode="decimal" placeholder="24,788872" required></label>
+    <label class="f" for="bPrice">Preu ASST (€)<input class="f" id="bPrice" type="number" step="any" min="0" inputmode="decimal" placeholder="20,13" required><span class="usdh" id="bPriceU"></span></label>
     <label class="f" for="bCom">Comissió (€)<input class="f" id="bCom" type="number" step="0.01" min="0" inputmode="decimal" value="1"></label>
     <div class="full" style="display:grid;gap:6px"><span class="lbl" id="bValL">Valor de la compra</span><output class="calc" id="bValOut" for="bSh bPrice bCom" aria-labelledby="bValL"><span><span id="bValTxt">–</span><span class="usdv" id="bValU"></span></span><small>calculat</small></output></div>
   </div>
@@ -946,7 +957,7 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
   <div class="msg" id="bMsg" role="status"></div>
 </form>
 
-<form class="sheet" id="setSheet" hidden autocomplete="off" aria-labelledby="setTitle">
+<form class="sheet" id="setSheet" role="dialog" aria-modal="true" tabindex="-1" hidden autocomplete="off" aria-labelledby="setTitle">
   <span class="grab"></span>
   <div class="sheethead"><h3 id="setTitle">Configuració</h3><button class="btn ghost" type="button" data-close style="min-height:40px">Tanca</button></div>
   <label class="f" for="fhKey">Clau d'API de Finnhub (preu en directe)<input class="f" id="fhKey" type="text" autocomplete="off" spellcheck="false" placeholder="La teva clau de Finnhub"></label>
@@ -964,43 +975,43 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
 </form>
 
 
-<form class="sheet" id="objSheet" hidden autocomplete="off" aria-labelledby="objTitle">
+<form class="sheet" id="objSheet" role="dialog" aria-modal="true" tabindex="-1" hidden autocomplete="off" aria-labelledby="objTitle">
   <span class="grab"></span>
   <div class="sheethead"><h3 id="objTitle">Edita els objectius</h3><button class="btn ghost" type="button" data-close style="min-height:40px">Tanca</button></div>
   <div class="lbl">Objectiu principal</div>
   <div class="fgrid">
     <label class="f" for="oiShares">Accions a tenir<input class="f num" id="oiShares" type="number" min="1" step="1" inputmode="numeric"></label>
     <label class="f" for="oiDate">Data límit<input class="f" id="oiDate" type="month"></label>
-    <label class="f" for="oiAvg">Preu mitjà objectiu (€)<input class="f num" id="oiAvg" type="number" min="0" step="0.01" inputmode="decimal"></label>
-    <label class="f" for="oiWeekly">Inversió setmanal (€)<input class="f num" id="oiWeekly" type="number" min="0" step="1" inputmode="decimal"></label>
+    <label class="f" for="oiAvg">Preu mitjà objectiu (€)<input class="f num" id="oiAvg" type="number" min="0" step="any" inputmode="decimal"></label>
+    <label class="f" for="oiWeekly">Inversió setmanal (€)<input class="f num" id="oiWeekly" type="number" min="0" step="any" inputmode="decimal"></label>
   </div>
   <div class="lbl">Límits de diners</div>
   <div class="fgrid">
-    <label class="f" for="oiMonth">Màxim al mes (€)<input class="f num" id="oiMonth" type="number" min="0" step="1" inputmode="decimal"></label>
-    <label class="f" for="oiTotal">Topall total a ASST (€)<input class="f num" id="oiTotal" type="number" min="0" step="1" inputmode="decimal"></label>
+    <label class="f" for="oiMonth">Màxim al mes (€)<input class="f num" id="oiMonth" type="number" min="0" step="any" inputmode="decimal"></label>
+    <label class="f" for="oiTotal">Topall total a ASST (€)<input class="f num" id="oiTotal" type="number" min="0" step="any" inputmode="decimal"></label>
   </div>
   <label class="f" for="oiReserve">Reserva que no toco mai<input class="f" id="oiReserve" type="text" maxlength="80"></label>
   <div class="lbl">Regles de compra</div>
   <div class="fgrid">
-    <label class="f" for="oiDrop">Comprar si baixa (%)<input class="f num" id="oiDrop" type="number" min="0" max="90" step="0.5" inputmode="decimal"></label>
+    <label class="f" for="oiDrop">Comprar si baixa (%)<input class="f num" id="oiDrop" type="number" min="0" max="90" step="any" inputmode="decimal"></label>
     <label class="f" for="oiDays">Comprar igualment després de (dies)<input class="f num" id="oiDays" type="number" min="1" step="1" inputmode="numeric"></label>
-    <label class="f" for="oiAmount">Import per compra (€)<input class="f num" id="oiAmount" type="number" min="0" step="1" inputmode="decimal"></label>
-    <label class="f" for="oiDouble">El doble si baixa (%)<input class="f num" id="oiDouble" type="number" min="0" max="90" step="0.5" inputmode="decimal"></label>
-    <label class="f" for="oiRise">No comprar si ha pujat en 5 dies (%)<input class="f num" id="oiRise" type="number" min="0" step="0.5" inputmode="decimal"></label>
+    <label class="f" for="oiAmount">Import per compra (€)<input class="f num" id="oiAmount" type="number" min="0" step="any" inputmode="decimal"></label>
+    <label class="f" for="oiDouble">El doble si baixa (%)<input class="f num" id="oiDouble" type="number" min="0" max="90" step="any" inputmode="decimal"></label>
+    <label class="f" for="oiRise">No comprar si ha pujat en 5 dies (%)<input class="f num" id="oiRise" type="number" min="0" step="any" inputmode="decimal"></label>
   </div>
   <div class="lbl">Quan parar o revisar</div>
   <div class="fgrid">
-    <label class="f" for="oiSata">Avís si SATA és per sota de ($)<input class="f num" id="oiSata" type="number" min="0" step="0.5" inputmode="decimal"></label>
-    <label class="f" for="oiPct">Màxim d'ASST al meu patrimoni (%)<input class="f num" id="oiPct" type="number" min="0" max="100" step="1" inputmode="decimal"></label>
-    <label class="f" for="oiWealth">El meu patrimoni total (€)<input class="f num" id="oiWealth" type="number" min="0" step="100" inputmode="decimal" placeholder="opcional"></label>
+    <label class="f" for="oiSata">Avís si SATA és per sota de ($)<input class="f num" id="oiSata" type="number" min="0" step="any" inputmode="decimal"></label>
+    <label class="f" for="oiPct">Màxim d'ASST al meu patrimoni (%)<input class="f num" id="oiPct" type="number" min="0" max="100" step="any" inputmode="decimal"></label>
+    <label class="f" for="oiWealth">El meu patrimoni total (€)<input class="f num" id="oiWealth" type="number" min="0" step="any" inputmode="decimal" placeholder="opcional"></label>
   </div>
   <div class="actions"><button class="btn" type="submit">Desa</button></div>
   <div class="msg" id="objMsg" role="status"></div>
 </form>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="lib/supabase.js"></script>
+<script src="lib/chart.umd.js"></script>
 <script src="config.js"></script>
 <script>
 "use strict";
@@ -1021,13 +1032,15 @@ const fd = d => { const [y,m,dd]=d.split('-'); return `${+dd}/${+m}/${y}`; };
 const fds = d => { const [,m,dd]=d.split('-'); return `${+dd}/${+m}`; };
 const today = () => { const n=new Date(); return new Date(n.getTime()-n.getTimezoneOffset()*6e4).toISOString().slice(0,10); };
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
+// purchases in order; two on the same day keep the order they were added
+const byDate = (a,b) => a.data<b.data ? -1 : a.data>b.data ? 1 : (a.created_at||'')<(b.created_at||'') ? -1 : (a.created_at||'')>(b.created_at||'') ? 1 : 0;
 const cls = v => v>0?'pos':v<0?'neg':'';
 const isDesk = () => matchMedia('(min-width:900px)').matches;
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const haptic = (ms=8) => { try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} };
 // animated numbers: counts from the previous value to the new one
 // numbers are never cut: if a figure doesn't fit its box, its font shrinks until it does
-const FIT_SEL='.tile .v, .coin .v, .pr-v, #hVal, .bp-main b, .bperf .bp-grid b';
+const FIT_SEL='.tile .v, .sumstrip .v, .coin .v, .pr-v, #hVal, .bp-main b, .bperf .bp-grid b';
 function fitText(el){ if(!el || !el.isConnected) return; el.style.fontSize=''; const w=el.clientWidth; if(!w) return;
   if(el.scrollWidth<=w+.5) return; let sz=parseFloat(getComputedStyle(el).fontSize);
   // first jump straight to the estimated size, then fine-tune
@@ -1050,7 +1063,7 @@ function flash(ids){ ids.forEach(i=>{ const el=$(i); if(!el) return; const c=el.
 
 const CFG = window.CARTERA_CONFIG || {};
 let sb = null, user = null;
-let buys = [], prices = [], avKey = '', fhKey = '', tdKey = '', live = null, liveFx = null, liveT = null;
+let ohMem = null, buys = [], prices = [], avKey = '', fhKey = '', tdKey = '', live = null, liveFx = null, liveT = null;
 let range = 90, chart = null, chartMode = 'first', listSig = '', simCur = 'EUR', simEur = null, editing = null, shTouched = false;
 
 // ---------- segmented thumbs ----------
@@ -1104,38 +1117,57 @@ function shares(b){ return b.accions>0 ? b.accions : calcShares(b.valor,b.comiss
 function series(){
   const m = new Map(HIST.map(([d,u,fx])=>[d,{eur:u/fx,usd:u,fx,est:false}]));
   prices.forEach(p=>m.set(p.data,{eur:+p.eur,usd:+p.usd,fx:+p.fx,est:!!p.fx_est}));
+  { const oh=ohlcMap(), lastH=HIST[HIST.length-1][0], miss=Object.keys(oh).filter(d=>d>lastH && !m.has(d) && oh[d][3]>0).sort();
+    if(miss.length){ const kn=[...m.entries()].sort((a,b)=>a[0]<b[0]?-1:1); for(const d of miss){ let fx=kn[0][1].fx; for(const [k,v] of kn){ if(k<=d) fx=v.fx; else break; } m.set(d,{eur:oh[d][3]/fx,usd:oh[d][3],fx,est:true}); } } }
   if(live){ const days=[...m.keys()].sort(), last=days[days.length-1];
     if(live.day>=last) m.set(live.day,{eur:live.eur,usd:live.usd,fx:live.fx,est:live.fxEst,live:true,t:live.t,dp:live.dp});
-    if(live.pc>0){ const d=new Date(live.day+'T12:00:00Z'); do{ d.setUTCDate(d.getUTCDate()-1); }while(d.getUTCDay()===0||d.getUTCDay()===6);
+    if(live.pc>0){ const d=new Date(live.day+'T12:00:00Z'); do{ d.setUTCDate(d.getUTCDate()-1); }while(!isTrading(d.toISOString().slice(0,10)));
       const pd=d.toISOString().slice(0,10); if(pd>last && pd<live.day) m.set(pd,{eur:live.pc/live.fx,usd:live.pc,fx:live.fx,est:live.fxEst}); } }
   return [...m.entries()].sort((a,b)=>a[0]<b[0]?-1:1);
 }
 // Intraday points collected while the app is open (free APIs give no intraday history)
 function loadTicks(day){ try{ return JSON.parse(localStorage.getItem('ticks-'+day)||'[]'); }catch(e){ return []; } }
-function saveTick(day, p){ try{ const a=loadTicks(day); if(!a.length || a[a.length-1].t!==p.t){ a.push(p); a.sort((x,y)=>x.t-y.t); }
+function saveTick(day, p){ barsV++; try{ const a=loadTicks(day); if(!a.length || a[a.length-1].t!==p.t){ a.push(p); a.sort((x,y)=>x.t-y.t); }
     localStorage.setItem('ticks-'+day, JSON.stringify(a.slice(-800)));
     Object.keys(localStorage).filter(k=>k.startsWith('ticks-') && k<'ticks-'+day).sort().slice(0,-7).forEach(k=>localStorage.removeItem(k)); }catch(e){} }
 function nyTime(day,h,m){ const [y,mo,d]=day.split('-').map(Number); const g=Date.UTC(y,mo-1,d,h+5,m);
   const hNY=+new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'2-digit',hourCycle:'h23'}).format(new Date(g)); return g-(hNY-h)*3600e3; }
+// New York stock exchange calendar: closed days and half days (13:00 close), worked out for any year
+const HOLS={};
+function nyse(y){ if(HOLS[y]) return HOLS[y];
+  const at=(m,d)=>new Date(Date.UTC(y,m-1,d)), iso=x=>x.toISOString().slice(0,10), wd=(m,d)=>at(m,d).getUTCDay();
+  const nth=(m,w,n)=>iso(at(m, 1+(w-wd(m,1)+7)%7+(n-1)*7)), last=(m,w)=>{ const e=new Date(Date.UTC(y,m,0)); return iso(at(m, e.getUTCDate()-(e.getUTCDay()-w+7)%7)); };
+  const obs=(m,d)=>iso(at(m, wd(m,d)===6 ? d-1 : wd(m,d)===0 ? d+1 : d));
+  const a=y%19,b=Math.floor(y/100),c=y%100,g=Math.floor((8*b+13)/25),h=(19*a+b-Math.floor(b/4)-g+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,k=Math.floor((a+11*h+22*l)/451),q=h+l-7*k+114;
+  const friday=iso(new Date(Date.UTC(y,Math.floor(q/31)-1,q%31+1-2)));
+  const thanks=nth(11,4,4), off=new Set([nth(1,1,3),nth(2,1,3),friday,last(5,1),obs(6,19),obs(7,4),nth(9,1,1),thanks,obs(12,25)]);
+  if(wd(1,1)!==6) off.add(obs(1,1)); // New Year on a Saturday is not moved
+  const half=new Set([iso(new Date(Date.parse(thanks)+DAY)), ...[[7,3],[12,24]].filter(([m,d])=>wd(m,d)>0&&wd(m,d)<6&&!off.has(iso(at(m,d)))).map(([m,d])=>iso(at(m,d)))]);
+  return HOLS[y]={off,half}; }
+const isHoliday = d => nyse(+d.slice(0,4)).off.has(d);
+const isTrading = d => { const w=new Date(d+'T12:00:00Z').getUTCDay(); return w!==0 && w!==6 && !isHoliday(d); };
+const isHalf = d => nyse(+d.slice(0,4)).half.has(d);
+const sessClose = d => nyTime(d, isHalf(d)?13:16, 0);
 // New York calendar day of a timestamp (the trading day)
 const nyDay = ms => new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(ms));
 // ---------- intraday 5-minute bars (Twelve Data, free key) + the app's own ticks ----------
 const B5=5*60e3;
-function loadBars(){ try{ const c=JSON.parse(localStorage.getItem('bars5')||'null'); if(c && c.rows) return c; }catch(e){} return {t:0,rows:[]}; }
+let barsMem=null, barsV=0; const sessMem=new Map();
+function loadBars(){ if(barsMem) return barsMem; try{ const c=JSON.parse(localStorage.getItem('bars5')||'null'); if(c && c.rows) return barsMem=c; }catch(e){} return barsMem={t:0,rows:[]}; }
 // market state now, New York hours: pre-market 4:00–9:30, session 9:30–16:00, after hours 16:00–20:00
-function marketState(){ const n=Date.now(), d=nyDay(n), wd=new Date(d+'T12:00:00Z').getUTCDay();
-  if(wd===0||wd===6) return 'closed';
+function marketState(){ const n=Date.now(), d=nyDay(n);
+  if(!isTrading(d)) return isHoliday(d) ? 'holiday' : 'closed';
   if(n>=nyTime(d,4,0) && n<nyTime(d,9,30)) return 'pre';
-  if(n>=nyTime(d,9,30) && n<nyTime(d,16,0)) return 'open';
-  if(n>=nyTime(d,16,0) && n<nyTime(d,20,0)) return 'post';
+  if(n>=nyTime(d,9,30) && n<sessClose(d)) return 'open';
+  if(n>=sessClose(d) && n<nyTime(d,isHalf(d)?17:20,0)) return 'post';
   return 'closed'; }
-const STATE_LBL={open:'Obert',pre:'Tancat',post:'Tancat',closed:'Tancat'};
+const STATE_LBL={open:'Obert',pre:'Tancat',post:'Tancat',closed:'Tancat',holiday:'Festiu a la borsa'};
 const whenFmt = ms => new Intl.DateTimeFormat('ca-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(ms));
 // latest pre-market or after-hours price (Twelve Data bars outside 9:30–16:00), compared with the last regular close
 function extPrice(T){
   const rows=loadBars().rows; if(!rows.length) return null; const r=rows[rows.length-1], t=r[0]+B5, d=nyDay(r[0]);
   if(Date.now()-t > 18*3600e3) return null;
-  const open=nyTime(d,9,30), close=nyTime(d,16,0); let kind, base;
+  const open=nyTime(d,9,30), close=sessClose(d); let kind, base;
   if(r[0]<open){ kind='pre'; const prev=T.s.filter(x=>x[0]<d); base=prev.length? prev[prev.length-1][1].usd : null; }
   else if(r[0]>=close){ kind='post'; const day=T.s.find(x=>x[0]===d); base = live && live.day===d ? live.usd : (day? day[1].usd : null); }
   else return null;
@@ -1146,27 +1178,27 @@ function paintExt(T){ const el=$('hExt'), x=extPrice(T);
   if(!x){ el.hidden=true; return; }
   el.innerHTML=`${x.kind==='pre'?'Abans de l\'horari comercial':'Després de l\'horari comercial'} <b>${fmtE.format(x.eur)}</b> <span class="${cls(x.d)}">${signE(x.d)} (${fmtP.format(x.r)})</span>`;
   el.hidden=false; }
-function marketOpen(){ const d=nyDay(Date.now()), wd=new Date(d+'T12:00:00Z').getUTCDay(); if(wd===0||wd===6) return false; const n=Date.now(); return n>=nyTime(d,9,25) && n<=nyTime(d,16,10); }
 let barsBusy=false;
 async function refreshBars(force){
   if(!tdKey || barsBusy) return false; const c=loadBars();
   // during the session every 5 minutes (≈80 calls a day, the free plan allows 800); outside it, a few times a day
-  const st=marketState(); if(!force && Date.now()-c.t < (st==='open'? 5*60e3 : st==='closed'? 3*3600e3 : 10*60e3)) return false;
+  const st=marketState(); if(!force && Date.now()-c.t < (st==='open'? 5*60e3 : st==='closed'||st==='holiday'? 3*3600e3 : 10*60e3)) return false;
   barsBusy=true;
-  try{ const r=await fetch('https://api.twelvedata.com/time_series?'+new URLSearchParams({symbol:'ASST',interval:'5min',outputsize:'5000',prepost:'true',timezone:'UTC',order:'ASC',apikey:tdKey}), {cache:'no-store', signal:AbortSignal.timeout(15000)});
-    const j=await r.json();
+  try{ const ask=async ext=>(await fetch('https://api.twelvedata.com/time_series?'+new URLSearchParams({symbol:'ASST',interval:'5min',outputsize:'5000',...(ext?{prepost:'true'}:{}),timezone:'UTC',order:'ASC',apikey:tdKey}), {cache:'no-store', signal:AbortSignal.timeout(15000)})).json();
+    let j=await ask(true); if(j && !Array.isArray(j.values) && j.code!==401 && j.code!==429) j=await ask(false);
     if(j && Array.isArray(j.values)){ const rows=j.values.map(v=>[Date.parse(v.datetime.replace(' ','T')+'Z'),+v.open,+v.high,+v.low,+v.close]).filter(x=>x[0]>0 && x[4]>0).sort((a,b)=>a[0]-b[0]);
-      if(rows.length){ try{ localStorage.setItem('bars5',JSON.stringify({t:Date.now(),rows})); }catch(e){} return true; } }
+      if(rows.length){ barsMem={t:Date.now(),rows}; barsV++; try{ localStorage.setItem('bars5',JSON.stringify(barsMem)); }catch(e){} return true; } }
     else if(j && j.code===401) toast('La clau de Twelve Data no és vàlida. Revisa-la a Configuració.');
   }catch(e){} finally{ barsBusy=false; }
   return false;
 }
 // 5-minute bars (USD) of one session: Twelve Data where it has them, the app's ticks for the rest
-function sessionBars(day){
-  const open=nyTime(day,9,30), close=nyTime(day,16,0), m=new Map();
+function sessionBars(day){ const c=sessMem.get(day); if(c && c.v===barsV) return c.out; const out=buildSession(day); sessMem.set(day,{v:barsV,out}); return out; }
+function buildSession(day){
+  const open=nyTime(day,9,30), close=sessClose(day), lastK=(close-open)/B5-1, m=new Map();
   for(const r of loadBars().rows){ if(r[0]<open || r[0]>=close) continue; m.set(Math.floor((r[0]-open)/B5),{o:r[1],h:r[2],l:r[3],c:r[4],last:r[0]+B5}); }
   for(const p of loadTicks(day)){ if(p.t<open || p.t>close+5*60e3 || !(p.usd>0)) continue;
-    const k=Math.min(77,Math.floor((p.t-open)/B5)), g=m.get(k);
+    const k=Math.min(lastK,Math.floor((p.t-open)/B5)), g=m.get(k);
     if(!g) m.set(k,{o:p.usd,h:p.usd,l:p.usd,c:p.usd,last:p.t,tick:true});
     else if(g.tick){ g.h=Math.max(g.h,p.usd); g.l=Math.min(g.l,p.usd); if(p.t>=g.last){ g.c=p.usd; g.last=p.t; } } }
   return [...m.entries()].sort((a,b)=>a[0]-b[0]).map(([k,g])=>({k,t:Math.min(open+(k+1)*B5, g.tick? Math.max(g.last,open+k*B5+60e3) : open+(k+1)*B5),o:g.o,h:g.h,l:g.l,c:g.c}));
@@ -1219,8 +1251,8 @@ function render(){
   setNum('sInv', T.inv, v=>fmtE.format(v)); setNum('sVal', T.val, v=>fmtE.format(v));
   setNum('sPL', T.pl, signE, 'v sk '+cls(T.pl));
   const maxV = Math.max(1,...buys.map(b=>+b.valor));
-  const desc = [...buys].sort((a,b)=>a.data<b.data?1:-1);
-  const asc = [...buys].sort((a,b)=>a.data<b.data?-1:1);
+  const desc = [...buys].sort((a,b)=>byDate(b,a));
+  const asc = [...buys].sort(byDate);
   const bsig = JSON.stringify(buys.map(b=>[b.id,b.data,b.valor,b.preu,b.comissio,b.accions]));
   // on desktop the simulator sits next to the list: a supposed price re-scores every purchase
   const simRaw=parseFloat($('simVal').value), simP = isDesk() && simRaw>0 ? (simCur==='EUR'? simRaw : simRaw/T.curO.fx) : null, px = simP ?? T.cur;
@@ -1267,7 +1299,7 @@ function taxSplit(base, other){ // tax on `base` stacked on top of `other` alrea
   return out; }
 // cost of selling n shares: oldest purchases first (FIFO); shares beyond yours count as bought today
 function fifoCost(n, T){ let left=n, cost=0;
-  for(const b of [...buys].sort((a,c)=>a.data<c.data?-1:1)){ if(left<=0) break; const sh=shares(b), take=Math.min(sh,left); cost+= sh? b.valor*take/sh : 0; left-=take; }
+  for(const b of [...buys].sort(byDate)){ if(left<=0) break; const sh=shares(b), take=Math.min(sh,left); cost+= sh? b.valor*take/sh : 0; left-=take; }
   if(left>1e-9) cost+=left*T.cur; return cost; }
 function renderTax(T, on){
   const out=$('taxOut');
@@ -1355,7 +1387,7 @@ const crosshair = { id:'crosshair', afterDraw(c){ const a=c.tooltip&&c.tooltip.g
 // ---------- daily open/high/low (Alpha Vantage, cached on this device) ----------
 let chartStyle = (()=>{ try{ return localStorage.getItem('estilGrafic')||'velas'; }catch(e){ return 'velas'; } })();
 let candles = [], curTag = null;
-function ohlcMap(){ try{ const c=JSON.parse(localStorage.getItem('ohlc')||'null'); return (c&&c.rows)||{}; }catch(e){ return {}; } }
+function ohlcMap(){ if(ohMem) return ohMem; try{ const c=JSON.parse(localStorage.getItem('ohlc')||'null'); ohMem=(c&&c.rows)||{}; }catch(e){ ohMem={}; } return ohMem; }
 function saveOhlc(ts1){ const rows=ohlcMap(); for(const d of Object.keys(ts1)){ const o=ts1[d]; rows[d]=[+o['1. open'],+o['2. high'],+o['3. low'],+o['4. close']]; }
   try{ localStorage.setItem('ohlc',JSON.stringify({t:Date.now(),rows})); }catch(e){} }
 async function loadOhlc(){
@@ -1407,7 +1439,8 @@ let headDef=null, headBase=null;
 const RANGE_LBL={1:'avui',7:'1 setmana',30:'1 mes',90:'3 mesos',182:'6 mesos',0:'des de l\'inici'};
 function paintHead(p){
   const row=$('hPriceRow'), was=row.classList.contains('scrub'); row.classList.toggle('scrub', !!p.scrub); row.classList.toggle('is-live', !p.scrub && !!p.fresh);
-  if(p.scrub || was){ const el=$('hPriceV'); cancelAnimationFrame(el._raf); el._v=p.eur; el.textContent=fmtE.format(p.eur); }
+  const direct=p.scrub||was||p.pan||row._pan; row._pan=!!p.pan;
+  if(direct){ const el=$('hPriceV'); cancelAnimationFrame(el._raf); el._v=p.eur; el.textContent=fmtE.format(p.eur); }
   else setNum('hPriceV', p.eur, v=>fmtE.format(v));
   $('hPriceU').textContent=(p.est?'≈ ':'')+fmtU.format(p.usd);
   $('hPriceD').textContent=p.when;
@@ -1444,7 +1477,7 @@ function externalTip(ctx){
   let y=by - br - h - 12; if(y<minY) y=minY;
   el.style.left=x+'px'; el.style.top=y+'px';
 }
-let panShift=0, panMax=0, lastDraw=null, scrubOn=false, panRaf=0, gest=null, dayView=null;
+let tipT, btcTipT, panShift=0, panMax=0, lastDraw=null, scrubOn=false, panRaf=0, gest=null, dayView=null;
 function drawChart(T, asc, maxV){
   const animMode = reduced() ? 'none' : chartMode; chartMode = 'none';
   const ink=cssv('--ink'), grid=cssv('--grid'), muted=cssv('--tick'), acc=cssv('--accent'), surf=cssv('--surface'), buyC=cssv('--buy'), ch2=cssv('--chart2');
@@ -1522,7 +1555,7 @@ function drawChart(T, asc, maxV){
     xTick=v=>{ const p=line[Math.round(v)]; if(!p) return ''; const [,mm,dd]=p.d.split('-'); return `${+dd}/${+mm}`; };
     minX = minX - 0.6;
   }
-  $('lgAvg').hidden = dayMode; $('lgBuy').hidden = dayMode && !bub.length; $('lgPc').hidden = !(dayMode && pcEur);
+  $('lgPrice').className = chartStyle==='velas' ? 'sw-c' : 'sw-l'; $('lgAvg').hidden = dayMode; $('lgBuy').hidden = dayMode && !bub.length; $('lgPc').hidden = !(dayMode && pcEur);
   // ---- candles ----
   candles = [];
   if(chartStyle==='velas'){
@@ -1544,17 +1577,19 @@ function drawChart(T, asc, maxV){
   }
   { // header: base of the change = previous close (1D) or first point of the period
     const bp = dayMode ? (pcEur ? {eur:pcEur} : ((line.find(p=>p.d===dayView)) ? {eur:line.find(p=>p.d===dayView).y} : null)) : (line.find(p=>p.x>=minX+0.6) || line[0]);
-    headBase = bp ? {eur: bp.eur!=null ? bp.eur : bp.y, lbl: dayMode && dayView && live && dayView!==live.day && panShift>0.5 ? fd(dayView) : RANGE_LBL[range]} : null;
-    const PL=priceLabel(T);
-    headDef = {eur:T.cur, usd:T.curO.usd, est:T.curO.est, fresh:PL.fresh, when: STATE_LBL[marketState()]+' · '+whenFmt(Date.now())};
-    paintExt(T);
+    const back = dayMode ? dayView!==nowDay : panShift>0.5;
+    headBase = bp ? {eur: bp.eur!=null ? bp.eur : bp.y, lbl: dayMode ? (dayView===nyDay(Date.now()) ? RANGE_LBL[1] : fds(dayView)) : RANGE_LBL[range]} : null;
+    const PL=priceLabel(T), q = back ? line.filter(p=> dayMode ? p.d===dayView : p.x<=lastX-panShift+.01).pop() : null;
+    headDef = q ? {eur:q.y, usd:q.usd, est:q.est, pan:true, when: dayMode ? fd(q.d)+' · '+hhmm(q.t) : 'Fins al '+fd(q.d)}
+      : {eur:T.cur, usd:T.curO.usd, est:T.curO.est, fresh:PL.fresh, when: T.curO.live ? STATE_LBL[marketState()]+' · '+whenFmt(T.curO.t) : 'Tancament del '+fd(T.curD)};
+    if(q) $('hExt').hidden=true; else paintExt(T);
     if(!$('hPriceRow').classList.contains('scrub')) paintHead(headDef);
   }
   const lo=Math.min(...vis), hi=Math.max(...vis), boxH=Math.max(150, ($('chartbox').clientHeight||240)-40);
   const pad = Math.max((hi-lo)*.08, bub.length ? (hi-lo)*((desk?19:16)+4)/boxH : 0) || 1;
   const velas = chartStyle==='velas' && candles.length>0;
   const lc1=cssv('--lc1'), lc2=cssv('--lc2');
-  curTag = headBase ? {v:T.cur, col: T.cur>=headBase.eur ? cssv('--up') : cssv('--down')} : {v:T.cur, col:ink};
+  curTag = headDef.pan ? {v:T.cur, col:cssv('--muted')} : headBase ? {v:T.cur, col: T.cur>=headBase.eur ? cssv('--up') : cssv('--down')} : {v:T.cur, col:ink};
   const data={datasets:[
     {type:'bubble',label:'Compres',clip:false,data:bub,backgroundColor:buyC+'E6',borderColor:acc,borderWidth:1.5,hoverBorderColor:acc,hoverBorderWidth:2.5,hoverRadius:4,order:0,
       animations: animMode==='none' ? {} : {radius:{from:0,duration:700,easing:'easeOutBack',delay:(c)=>c.type==='data'? (animMode==='first'?650:200)+c.dataIndex*110 : 0}}},
@@ -1576,7 +1611,7 @@ function drawChart(T, asc, maxV){
       x:{type:'linear',min:minX,max:maxX,grid:{display: chartStyle==='velas', color:grid,drawTicks:false},border:{display:false,dash:[]},
         ticks:{color:muted,font:{family:"'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",size:11},maxRotation:0,autoSkip:!xIdx,maxTicksLimit:xIdx?undefined:(desk?10:5),callback:xTick},
         afterBuildTicks: xIdx ? (ax=>{ ax.ticks=xIdx.map(v=>({value:v})); }) : undefined},
-      y:{position:'right',min: +(lo-pad).toFixed(2), max: +(hi+pad).toFixed(2),grid:{color:grid,drawTicks:false},border:{display:false,dash:[]},ticks:{color:muted,font:{family:"'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",size:11},maxTicksLimit:7,padding:6,callback:v=>fmtN.format(v)}}
+      y:{position:'right',min: +(lo-pad).toFixed(2), max: +(hi+pad).toFixed(2),grid:{color:grid,drawTicks:false},border:{display:false,dash:[]},ticks:{includeBounds:false,color:muted,font:{family:"'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",size:11},maxTicksLimit:7,padding:6,callback:v=>fmtN.format(v)}}
     },
     plugins:{legend:{display:false},tooltip:{enabled:false,external:externalTip}}
   };
@@ -1594,7 +1629,7 @@ function panBy(px){ if(!chart || !lastDraw) return; const xs=chart.scales.x, ca=
   if(!panRaf) panRaf=requestAnimationFrame(()=>{ panRaf=0; drawChart(...lastDraw); }); }
 function hideTip(){ if(!chart) return; chart.setActiveElements([]); chart.tooltip.setActiveElements([],{x:0,y:0}); chart.update('none'); $('tip').style.opacity=0; if(headDef) paintHead(headDef); }
 { const cb=$('chartbox');
-  cb.addEventListener('touchstart',e=>{ if(e.touches.length!==1){ gest=null; return; } const t=e.touches[0]; scrubOn=false;
+  cb.addEventListener('touchstart',e=>{ if(e.touches.length!==1){ gest=null; return; } const t=e.touches[0]; scrubOn=false; clearTimeout(tipT);
     gest={x0:t.clientX,y0:t.clientY,lx:t.clientX,mode:null,timer:setTimeout(()=>{ if(gest && !gest.mode){ gest.mode='scrub'; scrubOn=true; haptic(12);
       // show the line right where the finger is resting
       $('chart').dispatchEvent(new MouseEvent('mousemove',{clientX:gest.lx,clientY:gest.y0,bubbles:true})); } }, LONGPRESS)}; },{passive:true});
@@ -1612,14 +1647,13 @@ function hideTip(){ if(!chart) return; chart.setActiveElements([]); chart.toolti
     if(gest.mode==='pan'){ panBy(e.clientX-gest.lx); } gest.lx=e.clientX; });
   addEventListener('mouseup',()=>{ if(gest && gest.mouse){ gest=null; cb.classList.remove('panning'); } });
 }
-let tipT;
 $('chartbox').addEventListener('touchend',()=>{ clearTimeout(tipT);
   // finger lifted: the line scrub ends at once; a purchase card stays a moment so it can be read
   const onBubble = $('tip').style.opacity==='1';
   tipT=setTimeout(()=>{ if(chart){ chart.setActiveElements([]); chart.tooltip.setActiveElements([],{x:0,y:0}); chart.update('none'); } $('tip').style.opacity=0; if(headDef) paintHead(headDef); }, onBubble?2500:250); });
 $('chartbox').addEventListener('mouseleave',()=>{ if(headDef) paintHead(headDef); });
 document.querySelectorAll('#rng button').forEach(b=>b.addEventListener('click',()=>{ haptic(); range=+b.dataset.r; chartMode='range'; panShift=0; document.querySelectorAll('#rng button').forEach(x=>x.setAttribute('aria-pressed',x===b)); render(); }));
-let rzT; addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ render(); placeThumbs(); placeInd(); fitAll(); },200); });
+let rzT; addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ if(!user) return; paintTitle(); render(); placeThumbs(); placeInd(); fitAll(); },200); });
 
 // ---------- BTC vs ASST ----------
 const BTC_EMB = [["2026-08-13",55006],["2026-08-14",54469],["2026-08-15",54515],["2026-08-16",54303],["2026-08-17",55662],["2026-08-18",55888],["2026-08-19",59331],["2026-08-20",62505],["2026-08-21",66974],["2026-08-22",65787],["2026-08-23",66512],["2026-08-24",67697],["2026-08-25",67247],["2026-08-26",67782],["2026-08-27",68911],["2026-08-28",67190],["2026-08-29",67582],["2026-08-30",67018],["2026-08-31",67629],["2026-09-01",66783],["2026-09-02",66736],["2026-09-03",69874],["2026-09-04",68648],["2026-09-05",68789],["2026-09-06",69179],["2026-09-07",68038],["2026-09-08",67495],["2026-09-09",67318],["2026-09-10",65951],["2026-09-11",66588],["2026-09-12",66666],["2026-09-13",66264],["2026-09-14",67678],["2026-09-15",65527],["2026-09-16",66409],["2026-09-17",66551],["2026-09-18",70332],["2026-09-19",70645],["2026-09-20",70698],["2026-09-21",75538],["2026-09-22",75259],["2026-09-23",74157],["2026-09-24",74202],["2026-09-25",73841],["2026-09-26",74158],["2026-09-27",74226],["2026-09-28",73429],["2026-09-29",73750],["2026-09-30",73778],["2026-10-01",75400],["2026-10-02",75144],["2026-10-03",75350],["2026-10-04",76859],["2026-10-05",76463],["2026-10-06",76015],["2026-10-07",74369],["2026-10-08",72873],["2026-10-09",73743],["2026-10-10",74059],["2026-10-11",74701],["2026-10-12",73269],["2026-10-13",74206],["2026-10-14",72921],["2026-10-15",73252],["2026-10-16",72545],["2026-10-17",72479],["2026-10-18",73072],["2026-10-19",72999],["2026-10-20",73869],["2026-10-21",74818],["2026-10-22",72469],["2026-10-23",72434],["2026-10-24",72159],["2026-10-25",71354],["2026-10-26",71601],["2026-10-27",72599],["2026-10-28",72861],["2026-10-29",69581],["2026-10-30",69236],["2026-10-31",69427],["2026-11-01",70171],["2026-11-02",68546],["2026-11-03",69042],["2026-11-04",71612],["2026-11-05",67702],["2026-11-06",67981],["2026-11-07",68021],["2026-11-08",67066],["2026-11-09",67091],["2026-11-10",66008],["2026-11-11",66659],["2026-11-12",64614]];   // Alpha Vantage, BTC/EUR daily close (fallback until the app downloads the full history)
@@ -1639,8 +1673,9 @@ async function loadBtcHist(force){
 // BTC in USD on a given day (daily close, EUR history × that day's EUR/USD); today uses the live price when the history hasn't got it yet
 function btcUsdOn(d){ const r=btcRows(); if(!r||!r.length) return null; let v=null;
   if(btcLive && btcLive.eur>0 && d>r[r.length-1][0]) v=btcLive.eur; else for(const [k,e] of r){ if(k<=d) v=e; else break; }
+  if(btcLive==null && Date.parse(d)-Date.parse(r[r.length-1][0])>4*DAY) return null; // no data that recent: better nothing than an old price
   if(v==null) return null; let fx=null; try{ fx=fxOn(series(),d); }catch(e){} return fx? v*fx : null; }
-function btcUsdNow(){ const r=btcRows(); const e = btcLive&&btcLive.eur>0 ? btcLive.eur : (r&&r.length? r[r.length-1][1] : null); const T=totals(); return e&&T.curO? e*T.curO.fx : null; }
+function btcUsdNow(){ const r=btcRows(); const e = btcLive&&btcLive.eur>0 ? btcLive.eur : (r&&r.length && Date.now()-Date.parse(r[r.length-1][0])<4*DAY ? r[r.length-1][1] : null); const T=totals(); return e&&T.curO? e*T.curO.fx : null; }
 function saneBtc(v){ const r=btcRows(); const last=r[r.length-1][1]; return v>last*0.6 && v<last*1.6; }
 async function refreshBtcLive(){
   if(fhKey){ try{ const r=await fetch('https://finnhub.io/api/v1/quote?'+new URLSearchParams({symbol:'BINANCE:BTCEUR',token:fhKey,_:Date.now()}), {cache:'no-store', signal:AbortSignal.timeout(12000)});
@@ -1686,9 +1721,9 @@ function renderBtc(){
   setNum('bDiff', ra-rb, v=>fmtP.format(v)); $('bDiff').className=cls(ra-rb);
   $('bDiff2').textContent = fmtP.format(ra-rb); $('bDiff2').className = cls(ra-rb);
   $('bDiffN').textContent = ra>rb ? 'ASST ha anat millor que BTC' : ra<rb ? 'BTC ha anat millor que ASST' : 'Igual';
-  const okRatio = Math.abs(rb) >= 0.01 && Math.sign(ra)===Math.sign(rb);
+  const okRatio = Math.abs(rb) >= 0.03 && Math.sign(ra)===Math.sign(rb);
   const mult = okRatio ? ra/rb : null;
-  $('bMult').innerHTML = okRatio ? `ASST ha fet <b>${fmtN.format(mult).replace(/,?0+$/,'')}×</b> el moviment de BTC` : `ASST ${fmtP.format(ra)} · BTC ${fmtP.format(rb)}: van en direccions diferents`;
+  $('bMult').innerHTML = okRatio ? `ASST ha fet <b>${fmtN.format(mult).replace(/,?0+$/,'')}×</b> el moviment de BTC` : `ASST ${fmtP.format(ra)} · BTC ${fmtP.format(rb)}: ${Math.sign(ra)!==Math.sign(rb) ? 'van en direccions diferents' : 'BTC gairebé no s\'ha mogut'}`;
   $('ampReal').textContent = okRatio ? fmtN.format(mult)+'×' : '–';
   // Strive's amplification ratio = preferred notional ÷ BTC market value; with no debt, the common shares carry about 1 ÷ (1 − ratio) of BTC's moves
   $('ampTheo').textContent = (ampRatio>0 && ampRatio<100) ? `Multiplicador teòric: 1 ÷ (1 − ${fmtN.format(ampRatio)} %) = ${fmtN.format(1/(1-ampRatio/100))}× (sense comptar caixa, deute ni prima de mercat).` : '';
@@ -1721,7 +1756,7 @@ function drawBtc(pts, a0, b0){
   const options={responsive:true,maintainAspectRatio:false, animation: anim?{duration:800,easing:'easeOutQuart'}:false,
     events:['mousemove','mouseout','click','touchstart','touchmove','touchend'],
     interaction:{mode:'index',intersect:false}, layout:{padding:{top:8,right:desk?12:4}},
-    scales:{ x:{type:'linear',min:xs[0],max:xs[xs.length-1],grid:{display:false},border:{color:grid},ticks:{color:muted,font:{family:"'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",size:11},maxRotation:0,precision:0,maxTicksLimit:desk?10:5,callback:v=>{ const q=pts[Math.round(v)]; if(!q || Math.abs(v-Math.round(v))>.01) return ''; const [,mm,dd]=q.d.split('-'); return `${+dd}/${+mm}`; }}},
+    scales:{ x:{type:'linear',min:xs[0],max:xs[xs.length-1],grid:{display:false},border:{color:grid},ticks:{color:muted,font:{family:"'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",size:11},maxRotation:0,precision:0,includeBounds:false,maxTicksLimit:desk?10:5,callback:v=>{ const q=pts[Math.round(v)]; if(!q || Math.abs(v-Math.round(v))>.01) return ''; const [,mm,dd]=q.d.split('-'); return `${+dd}/${+mm}`; }}},
       y:{position:'right',grid:{color:c=>c.tick && c.tick.value===0 ? line : grid, lineWidth:c=>c.tick && c.tick.value===0 ? 1.2 : 1},border:{display:false,dash:[]},ticks:{color:muted,font:{family:"'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",size:11},maxTicksLimit:6,callback:v=>(v>0?'+':'')+Math.round(v)+'%'}} },
     plugins:{legend:{display:false},tooltip:{enabled:false,external:btcTipFn}}
   };
@@ -1737,7 +1772,7 @@ function btcPanBy(px){ if(!btcChart) return; const ca=btcChart.chartArea, xs=btc
   if(!btcRaf) btcRaf=requestAnimationFrame(()=>{ btcRaf=0; btcAnim=false; renderBtc(); }); }
 function btcHideTip(){ if(!btcChart) return; btcChart.setActiveElements([]); btcChart.tooltip.setActiveElements([],{x:0,y:0}); btcChart.update('none'); $('btcTip').style.opacity=0; }
 { const cb=$('btcbox');
-  cb.addEventListener('touchstart',e=>{ if(e.touches.length!==1){ btcGest=null; return; } const t=e.touches[0]; btcScrub=false;
+  cb.addEventListener('touchstart',e=>{ if(e.touches.length!==1){ btcGest=null; return; } const t=e.touches[0]; btcScrub=false; clearTimeout(btcTipT);
     btcGest={x0:t.clientX,y0:t.clientY,lx:t.clientX,mode:null,timer:setTimeout(()=>{ if(btcGest && !btcGest.mode){ btcGest.mode='scrub'; btcScrub=true; haptic(12);
       $('btcChart').dispatchEvent(new MouseEvent('mousemove',{clientX:btcGest.lx,clientY:btcGest.y0,bubbles:true})); } }, LONGPRESS)}; },{passive:true});
   cb.addEventListener('touchmove',e=>{ if(!btcGest) return; const t=e.touches[0], dx=t.clientX-btcGest.x0, dy=t.clientY-btcGest.y0;
@@ -1753,7 +1788,7 @@ function btcHideTip(){ if(!btcChart) return; btcChart.setActiveElements([]); btc
     if(btcGest.mode==='pan') btcPanBy(e.clientX-btcGest.lx); btcGest.lx=e.clientX; });
   addEventListener('mouseup',()=>{ if(btcGest && btcGest.mouse){ btcGest=null; cb.classList.remove('panning'); } });
 }
-$('btcbox').addEventListener('touchend',()=>setTimeout(()=>{ if(btcChart){ btcChart.setActiveElements([]); btcChart.tooltip.setActiveElements([],{x:0,y:0}); btcChart.update('none'); $('btcTip').style.opacity=0; } },2500));
+$('btcbox').addEventListener('touchend',()=>{ clearTimeout(btcTipT); btcTipT=setTimeout(()=>{ if(btcChart){ btcChart.setActiveElements([]); btcChart.tooltip.setActiveElements([],{x:0,y:0}); btcChart.update('none'); $('btcTip').style.opacity=0; } },2500); });
 document.querySelectorAll('#bRng button').forEach(b=>b.addEventListener('click',()=>{ haptic(); btcRange=+b.dataset.r; btcPan=0; btcAnim=true; document.querySelectorAll('#bRng button').forEach(x=>x.setAttribute('aria-pressed',x===b)); renderBtc(); }));
 // amplification ratio (typed by hand, saved to the account)
 function showAmp(){ $('ampVal').value = ampRatio!=null ? ampRatio : ''; if(typeof renderBtc==='function') try{ renderBtc(); }catch(e){} $('ampDate').textContent = ampDate ? `Dada de Strive actualitzada el ${fd(ampDate)}.` : 'Escriu la dada que surt a la web de Strive. Es guarda al teu compte.'; }
@@ -1776,10 +1811,10 @@ let OBJ = {...OBJ_DEF, checks:{...OBJ_DEF.checks}}, sataQ = null, sataT = 0;
 function loadObjLocal(){ try{ const o=JSON.parse(localStorage.getItem('objectius')||'null'); if(o) OBJ={...OBJ_DEF,...o,checks:{...OBJ_DEF.checks,...(o.checks||{})}}; }catch(e){} }
 function setObjFromRow(o){ if(o && typeof o==='object') OBJ={...OBJ_DEF,...o,checks:{...OBJ_DEF.checks,...(o.checks||{})}}; }
 async function saveObj(quiet){
-  OBJ.rev = today(); try{ localStorage.setItem('objectius', JSON.stringify(OBJ)); }catch(e){}
+  if(!quiet) OBJ.rev = today(); try{ localStorage.setItem('objectius', JSON.stringify(OBJ)); }catch(e){}
   if(!user) return true;
   const {error}=await sb.from('config').upsert({user_id:user.id, objectius:OBJ});
-  if(error){ if(!quiet) toast(/objectius/.test(error.message) ? "Desat en aquest dispositiu. Per guardar-ho al compte, falta la columna objectius a Supabase." : "No s'ha pogut desar al compte: "+error.message); return false; }
+  if(error){ toast(/objectius/.test(error.message) ? "Desat en aquest dispositiu. Per guardar-ho al compte, falta la columna objectius a Supabase." : "No s'ha pogut desar al compte: "+error.message); return false; }
   return true;
 }
 function objVisible(){ return isDesk() ? document.body.classList.contains('pg-obj') : $('vObj').classList.contains('on'); }
@@ -1789,7 +1824,8 @@ async function refreshSata(){
     const q=await r.json(); if(q && q.c>0){ sataQ={c:q.c, t:q.t*1000}; renderObj(); } }catch(e){}
 }
 function openObj(){ renderObj(); refreshSata(); }
-const monthLbl = ym => { const [y,m]=ym.split('-'); return new Intl.DateTimeFormat('ca-ES',{month:'short',year:'numeric'}).format(new Date(+y,+m-1,1)); };
+const okMonth = ym => /^\d{4}-(0[1-9]|1[0-2])$/.test(ym||'');
+const monthLbl = ym => { if(!okMonth(ym)) return ''; const [y,m]=ym.split('-'); return new Intl.DateTimeFormat('ca-ES',{month:'short',year:'numeric'}).format(new Date(+y,+m-1,1)); };
 function renderObj(){
   if(!objVisible()) return; const T=totals(); if(!T || !T.cur) return; const O=OBJ;
   const setBar=(id,f,over)=>{ const el=$(id); el.style.width=Math.max(0,Math.min(100,f*100))+'%'; el.classList.toggle('over',!!over); };
@@ -1802,10 +1838,10 @@ function renderObj(){
   $('oGoalP').textContent = `${new Intl.NumberFormat('ca-ES',{maximumFractionDigits:0}).format(sh)} / ${new Intl.NumberFormat('ca-ES').format(gs)} · ${Math.round(gp*100)} %`;
   $('oGoalR').textContent = gs>sh ? `falten ${new Intl.NumberFormat('ca-ES',{maximumFractionDigits:0}).format(gs-sh)}` : 'aconseguit';
   $('oAvg').textContent = fmtE.format(T.avg); $('oAvg').className = 'v '+(O.goalAvg && T.avg<=O.goalAvg ? 'pos' : '');
-  $('oAvgN').textContent = O.goalAvg ? `objectiu < ${fmtN.format(O.goalAvg)} €` : '';
+  $('oAvgN').textContent = O.goalAvg ? `objectiu < ${fmtE.format(O.goalAvg)}` : '';
   if(gs>sh && O.weekly>0){ const weeks=Math.ceil((gs-sh)/(O.weekly/T.cur)), d=new Date(Date.now()+weeks*7*DAY);
-    const ym=d.toISOString().slice(0,7); $('oEta').textContent = monthLbl(ym); $('oEta').className='v '+(O.goalDate && ym>O.goalDate ? 'neg' : 'pos');
-    $('oEtaN').textContent = `${fmtE0.format(O.weekly)}/setmana a ${fmtN.format(T.cur)} €`; }
+    const ym=d.toISOString().slice(0,7); $('oEta').textContent = monthLbl(ym); $('oEta').className='v '+(okMonth(O.goalDate) && ym>O.goalDate ? 'neg' : 'pos');
+    $('oEtaN').textContent = `${fmtE0.format(O.weekly)}/setmana a ${fmtE.format(T.cur)}`; }
   else { $('oEta').textContent = gs<=sh ? 'Fet' : '–'; $('oEta').className='v'; $('oEtaN').textContent=''; }
   // money limits
   const ym=today().slice(0,7), month=buys.filter(b=>b.data.slice(0,7)===ym).reduce((a,b)=>a+ +b.valor,0);
@@ -1813,15 +1849,15 @@ function renderObj(){
   $('oTotal').textContent = `${fmtE0.format(T.inv)} / ${fmtE0.format(O.totalMax||0)}`; setBar('oTotalBar', O.totalMax? T.inv/O.totalMax : 0, O.totalMax && T.inv>O.totalMax);
   $('oReserve').textContent = O.reserve ? `Reserva intocable: ${O.reserve}` : '';
   // buying rules: where you stand
-  const last=[...buys].sort((a,b)=>a.data<b.data?1:-1)[0];
+  const last=[...buys].sort(byDate).pop();
   const lastP = last ? +last.preu : null, chg = lastP ? T.cur/lastP-1 : null;
   const days = last ? Math.max(0,Math.round((Date.parse(today())-Date.parse(last.data))/DAY)) : null;
   const s5 = T.s.length>5 ? T.s[T.s.length-6][1].eur : null, rise5 = s5 ? T.cur/s5-1 : null;
   $('oChg').textContent = chg==null ? '–' : fmtP.format(chg); $('oChg').className='v '+(chg==null?'':cls(chg));
-  $('oChgN').textContent = lastP ? `última compra a ${fmtN.format(lastP)} €` : 'encara no hi ha compres';
+  $('oChgN').textContent = lastP ? `última compra a ${fmtE.format(lastP)}` : 'encara no hi ha compres';
   $('oDays').textContent = days==null ? '–' : `${days} / ${O.maxDays}`;
   const force = last ? new Date(Date.parse(last.data)+O.maxDays*DAY).toISOString().slice(0,10) : null;
-  $('oDaysN').textContent = force ? `compra igualment el ${fds(force)}` : '';
+  $('oDaysN').textContent = force ? (days>=O.maxDays ? `tocava comprar el ${fds(force)}` : `compra igualment el ${fds(force)}`) : '';
   const target = lastP ? lastP*(1-O.drop/100) : null;
   let st='wait', advice='';
   if(O.monthMax && month>=O.monthMax){ st='stop'; advice=`Aquest mes ja has arribat al màxim (${fmtE0.format(O.monthMax)}).`; }
@@ -1830,7 +1866,7 @@ function renderObj(){
   else if(chg!=null && -chg*100>=O.drop){ st='buy'; const dbl = O.double && -chg*100>=O.double; advice=`Ha baixat ${fmtP.format(chg)} des de l'última compra: toca comprar ${fmtE0.format(O.amount*(dbl?2:1))}${dbl?' (el doble)':''}.`; }
   else if(days!=null && days>=O.maxDays){ st='buy'; advice=`Fa ${days} dies que no compres: toca comprar ${fmtE0.format(O.amount)} igualment.`; }
   else if(!last){ st='buy'; advice=`Encara no tens compres: pots començar amb ${fmtE0.format(O.amount)}.`; }
-  else { advice = `Tocarà comprar si baixa a ${fmtN.format(target)} € o el ${fds(force)}, el que passi primer.`; }
+  else { advice = `Tocarà comprar si baixa a ${fmtE.format(target)} o el ${fds(force)}, el que passi primer.`; }
   if(O.monthMax && st==='buy' && month+O.amount>O.monthMax) advice += ` Et queden ${fmtE0.format(Math.max(0,O.monthMax-month))} aquest mes.`;
   const sEl=$('oState'); sEl.textContent = st==='buy' ? 'toca comprar' : st==='stop' ? 'límit assolit' : 'encara no toca'; sEl.className='pill '+(st==='buy'?'pos':st==='stop'?'neg':'warn');
   $('oAdvice').textContent = advice;
@@ -1844,11 +1880,12 @@ function renderObj(){
     box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>',
     boxok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>'};
   $('oRules').innerHTML =
-    li(I.down, `Comprar si baixa un ${fmtN.format(O.drop).replace(/,00$/,'')} % des de l'última compra`, target? fmtN.format(target)+' €':'') +
+    li(I.down, `Comprar si baixa un ${fmtN.format(O.drop).replace(/,00$/,'')} % des de l'última compra`, target? fmtE.format(target):'') +
     li(I.cal, `Si passen ${O.maxDays} dies, comprar igualment`) +
     li(I.coin, `${fmtE0.format(O.amount)} per compra · el doble si baixa un ${fmtN.format(O.double).replace(/,00$/,'')} %`) +
     li(I.hand, `No comprar després de pujar un ${fmtN.format(O.noRise).replace(/,00$/,'')} % en 5 dies`, rise5!=null? fmtP.format(rise5):'');
   // stop / review signals
+  const hadFocus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
   const sataBad = sataQ && O.sataMin && sataQ.c < O.sataMin;
   const pct = O.wealth>0 ? T.val/O.wealth : null, pctBad = pct!=null && O.maxPct && pct*100>O.maxPct;
   $('oStops').innerHTML =
@@ -1856,9 +1893,10 @@ function renderObj(){
     li(pct==null ? I.box : (pctBad?I.warn:I.ok), `ASST no supera el ${O.maxPct} % del meu patrimoni`, pct==null ? 'afegeix el patrimoni' : Math.round(pct*100)+' %', pct==null?'':(pctBad?'warn':'ok')) +
     `<li class="chk ${O.checks.btcps?'on':''}" role="checkbox" tabindex="0" aria-checked="${!!O.checks.btcps}" data-k="btcps"><span class="oic" aria-hidden="true">${O.checks.btcps?I.boxok:I.box}</span><span class="otx">El BTC per acció baixa 2 trimestres seguits</span></li>` +
     `<li class="chk ${O.checks.impago?'on':''}" role="checkbox" tabindex="0" aria-checked="${!!O.checks.impago}" data-k="impago"><span class="oic" aria-hidden="true">${O.checks.impago?I.boxok:I.box}</span><span class="otx">Strive deixa de pagar SATA/SATS o ven bitcoin</span></li>`;
+  if(hadFocus && $('oStops').querySelector(`[data-k="${hadFocus}"]`)) $('oStops').querySelector(`[data-k="${hadFocus}"]`).focus({preventScroll:true});
   requestAnimationFrame(()=>document.querySelectorAll('#vObj .tile .v').forEach(fitText));
 }
-$('oStops').addEventListener('click',e=>{ const li=e.target.closest('li.chk'); if(!li) return; haptic(); OBJ.checks[li.dataset.k]=!OBJ.checks[li.dataset.k]; renderObj(); saveObj(true); });
+$('oStops').addEventListener('click',e=>{ const li=e.target.closest('li.chk'); if(!li) return; haptic(); const k=li.dataset.k; OBJ.checks[k]=!OBJ.checks[k]; renderObj(); const n=$('oStops').querySelector(`[data-k="${k}"]`); if(n) n.focus({preventScroll:true}); saveObj(true); });
 $('oStops').addEventListener('keydown',e=>{ if((e.key===' '||e.key==='Enter') && e.target.closest('li.chk')){ e.preventDefault(); e.target.click(); } });
 const OBJ_FIELDS=[['oiShares','goalShares'],['oiDate','goalDate'],['oiAvg','goalAvg'],['oiWeekly','weekly'],['oiMonth','monthMax'],['oiTotal','totalMax'],['oiReserve','reserve'],['oiDrop','drop'],['oiDays','maxDays'],['oiAmount','amount'],['oiDouble','double'],['oiRise','noRise'],['oiSata','sataMin'],['oiPct','maxPct'],['oiWealth','wealth']];
 $('objEdit').addEventListener('click',()=>{ OBJ_FIELDS.forEach(([i,k])=>{ $(i).value = OBJ[k]==null ? '' : OBJ[k]; }); $('objMsg').textContent=''; openSheet('objSheet'); });
@@ -1866,10 +1904,11 @@ $('objSheet').addEventListener('submit',async e=>{ e.preventDefault();
   OBJ_FIELDS.forEach(([i,k])=>{ const el=$(i), v=el.value.trim(); OBJ[k] = (el.type==='number') ? (v===''?null:+v) : v; });
   ['goalShares','monthMax','totalMax','drop','maxDays','amount','double','noRise','sataMin','maxPct','weekly'].forEach(k=>{ if(OBJ[k]==null) OBJ[k]=OBJ_DEF[k]; });
   const ok=await saveObj(); closeSheets(); renderObj(); if(ok) toast('Objectius desats.'); });
+function paintTitle(){ const b=btcVisible(); $('pgTitle').innerHTML = b ? 'BTC <em>vs</em> ASST' : '<em>Cartera</em> ASST'; $('pgTk').textContent = b ? 'Rendiment comparat' : 'Nasdaq: ASST'; }
 // desktop page switch
 document.querySelectorAll('#pageNav button').forEach(b=>b.addEventListener('click',()=>{
   haptic(); const btcPg=b.dataset.p==='btc', objPg=b.dataset.p==='obj'; document.body.classList.toggle('pg-btc',btcPg); document.body.classList.toggle('pg-obj',objPg);
-  $('pgTitle').innerHTML = btcPg ? 'BTC <em>vs</em> ASST' : '<em>Cartera</em> ASST'; $('pgTk').textContent = btcPg ? 'Rendiment comparat' : 'Nasdaq: ASST';
+  paintTitle();
   requestAnimationFrame(()=>requestAnimationFrame(placeThumbs));
   document.querySelectorAll('#pageNav button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   if(btcPg){ btcAnim=true; openBtc(); } else if(objPg){ openObj(); } else { chartMode='range'; render(); }
@@ -1891,14 +1930,16 @@ document.querySelectorAll('#tabbar button').forEach(b=>b.addEventListener('click
   if(b.dataset.v==='vInici'){ chartMode='range'; render(); }
   if(b.dataset.v==='vBtc'){ btcAnim=true; openBtc(); }
   if(b.dataset.v==='vObj') openObj();
-  $('pgTitle').innerHTML = b.dataset.v==='vBtc' ? 'BTC <em>vs</em> ASST' : '<em>Cartera</em> ASST'; $('pgTk').textContent = b.dataset.v==='vBtc' ? 'Rendiment comparat' : 'Nasdaq: ASST';
+  paintTitle();
   requestAnimationFrame(placeThumbs);
 }));
 
 // ---------- sheets ----------
-function openSheet(id){ haptic(); const s=$(id), sc=$('scrim'); sc.hidden=false; s.hidden=false;
+let backTo=null;
+function behind(off){ $('appView').inert=off; $('tabbar').inert=off; document.documentElement.classList.toggle('sheet-open',off); }
+function openSheet(id){ haptic(); const s=$(id), sc=$('scrim'); backTo=document.activeElement; sc.hidden=false; s.hidden=false; s.scrollTop=0; behind(true); s.focus({preventScroll:true});
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ sc.classList.add('open'); s.classList.add('open'); placeThumbs(); })); }
-function closeSheets(){ const sc=$('scrim'); sc.classList.remove('open');
+function closeSheets(){ const sc=$('scrim'); if(sc.hidden) return; sc.classList.remove('open'); behind(false); if(backTo && backTo.isConnected) backTo.focus({preventScroll:true}); backTo=null;
   document.querySelectorAll('.sheet').forEach(s=>{ if(s.hidden) return; s.classList.remove('open'); setTimeout(()=>{ if(!s.classList.contains('open')) s.hidden=true; }, reduced()?0:460); });
   setTimeout(()=>{ if(!sc.classList.contains('open')) sc.hidden=true; }, reduced()?0:360); }
 $('scrim').addEventListener('click',closeSheets);
@@ -1939,7 +1980,8 @@ function openBuy(b){
   $('buyTitle').textContent = b ? `Compra del ${fd(b.data)}` : 'Nova compra';
   $('bDate').value = b ? b.data : today(); $('bPrice').value = b ? b.preu : ''; $('bCom').value = b ? b.comissio : 1; $('bSh').value = b ? shares(b).toFixed(6) : ''; preview();
   $('bSave').textContent = b ? 'Desa els canvis' : 'Desa la compra'; $('bDelRow').hidden = !b; $('bDel').textContent='Esborra aquesta compra'; delete $('bDel').dataset.confirm;
-  perfBuy(b);
+  perfBuy(b); if(b && !(btcLive && Date.now()-btcLive.t<5*60e3)) refreshBtcLive().then(ok=>{ if(ok && editing===b.id && !$('buySheet').hidden) perfBuy(b); });
+  $('bDate').max=today();
   openSheet('buySheet'); if(!b && isDesk()) setTimeout(()=>$('bSh').focus(),350);
 }
 $('addBtn').addEventListener('click',()=>openBuy(null));
@@ -1953,6 +1995,7 @@ $('buySheet').addEventListener('submit', async e=>{
   rec.valor = +(rec.accions*rec.preu + rec.comissio).toFixed(2);
   const m=$('bMsg'); m.className='msg err';
   if(!rec.data) return m.textContent='Posa la data de la compra.';
+  if(rec.data>today()) return m.textContent='La data de la compra no pot ser futura.';
   if(!(rec.accions>0)) return m.textContent="Posa el nombre d'accions (fins a 6 decimals).";
   if(!(rec.preu>0)) return m.textContent="Posa el preu d'ASST en euros.";
   if(rec.comissio<0) return m.textContent='La comissió no pot ser negativa.';
@@ -1976,12 +2019,13 @@ $('setSheet').addEventListener('submit', async e=>{
   e.preventDefault(); const k=$('avKey').value.trim(), f=$('fhKey').value.trim(), td=$('tdKey').value.trim();
   const {error}=await sb.from('config').upsert({user_id:user.id, av_key:k, fh_key:f, td_key:td, ...(ampRatio!=null?{amp_ratio:ampRatio, amp_date:ampDate}:{})});
   if(error){ $('setMsg').className='msg err'; $('setMsg').textContent = /fh_key|td_key/.test(error.message) ? "Falta afegir una columna a la taula config de Supabase (mira les instruccions)." : "No s'ha pogut desar: "+error.message; return; }
-  avKey=k; fhKey=f; tdKey=td; closeSheets(); toast('Configuració desada.'); refreshLive(true); refreshBars(true).then(ok=>{ if(ok) render(); });
+  if(k!==avKey){ avStop=0; try{ localStorage.removeItem('avStop'); }catch(e){} } avKey=k; fhKey=f; tdKey=td; fxFail=0; closeSheets(); toast('Configuració desada.'); refreshLive(true); refreshBars(true).then(ok=>{ if(ok) render(); });
 });
-function wipeSession(){ try{ [localStorage, sessionStorage].forEach(st=>Object.keys(st).filter(k=>k.startsWith('sb-')).forEach(k=>st.removeItem(k))); localStorage.removeItem('fxLive'); }catch(e){} }
+function wipeSession(){ try{ [localStorage, sessionStorage].forEach(st=>Object.keys(st).filter(k=>k.startsWith('sb-')).forEach(k=>st.removeItem(k))); ['fxLive','dades','objectius'].forEach(k=>localStorage.removeItem(k)); }catch(e){} }
 function toLogin(){
   if(typeof liveTimer!=='undefined') clearInterval(liveTimer);
-  user=null; buys=[]; prices=[]; live=null; liveFx=null; avKey=''; fhKey=''; tdKey=''; listSig=''; ampRatio=null; ampDate=null; btcLive=null;
+  try{ ['dades','objectius'].forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  user=null; buys=[]; prices=[]; live=null; liveFx=null; avKey=''; fhKey=''; tdKey=''; listSig=''; ampRatio=null; ampDate=null; btcLive=null; OBJ={...OBJ_DEF,checks:{...OBJ_DEF.checks}};
   closeSheets(); $('lPass').value=''; $('lMsg').textContent='';
   setTimeout(()=>{ showLogin(); $('appView').classList.add('loading'); },320);
 }
@@ -2009,9 +2053,13 @@ $('chips').addEventListener('click',e=>{ const c=e.target.closest('.chip'); if(!
   $('simVal').value=(simCur==='EUR'? eur : eur*T.curO.fx).toFixed(2); render(); });
 
 // ---------- Alpha Vantage ----------
-async function av(params){
+let avStop=(()=>{ try{ return +localStorage.getItem('avStop')||0; }catch(e){ return 0; } })();
+const avDaily = p => { const n=avNote(p); return /per day/i.test(n) && !/spreading out/i.test(n); };
+async function av(params, force){
+  if(!force && Date.now()<avStop) throw new Error('limit');
   const u='https://www.alphavantage.co/query?'+new URLSearchParams({...params, apikey:avKey});
-  const r=await fetch(u, {cache:'no-store', signal:AbortSignal.timeout(20000)}); if(!r.ok) throw new Error('HTTP '+r.status); return r.json();
+  const r=await fetch(u, {cache:'no-store', signal:AbortSignal.timeout(20000)}); if(!r.ok) throw new Error('HTTP '+r.status);
+  const p=await r.json(); if(avDaily(p)){ avStop=Date.now()+2*3600e3; try{ localStorage.setItem('avStop',avStop); }catch(e){} } return p;
 }
 function avNote(p){ return (p && (p.Note||p.Information||p['Error Message'])) || ''; }
 $('updBtn').addEventListener('click', async ()=>{
@@ -2024,10 +2072,10 @@ $('updBtn').addEventListener('click', async ()=>{
   if(!avKey){ btn.classList.remove('spin'); if(gotLive){ btn.classList.add('done'); haptic(14); setTimeout(()=>btn.classList.remove('done'),1600); const T=totals(); toast(`Preu actualitzat: ${fmtU.format(T.curO.usd)} (${priceLabel(T).short}).`); } return; }
   try{
     if(gotLive) await sleep(1300); // Alpha Vantage free: about 1 request per second
-    let p1=await av({function:'TIME_SERIES_DAILY',symbol:'ASST',outputsize:'compact'});
-    if(!p1['Time Series (Daily)']){ await sleep(2200); p1=await av({function:'TIME_SERIES_DAILY',symbol:'ASST',outputsize:'compact'}); }
+    let p1=await av({function:'TIME_SERIES_DAILY',symbol:'ASST',outputsize:'compact'},true);
+    if(!p1['Time Series (Daily)'] && !avDaily(p1)){ await sleep(2200); p1=await av({function:'TIME_SERIES_DAILY',symbol:'ASST',outputsize:'compact'}); }
     const ts1=p1['Time Series (Daily)']; if(ts1) saveOhlc(ts1);
-    if(!ts1){ if(!gotLive) toast("Alpha Vantage no ha donat preus: "+(avNote(p1)||'torna-ho a provar d\'aquí a un minut.')); else { btn.classList.add('done'); setTimeout(()=>btn.classList.remove('done'),1600); const T=totals(); toast(`Preu actualitzat: ${fmtU.format(T.curO.usd)} (${priceLabel(T).short}).`); } return; }
+    if(!ts1){ if(!gotLive) toast("Alpha Vantage no ha donat preus: "+(avDaily(p1) ? 'ja has fet les 25 consultes gratuïtes d\'avui. Demà tornarà a funcionar.' : 'torna-ho a provar d\'aquí a un minut.')); else { btn.classList.add('done'); setTimeout(()=>btn.classList.remove('done'),1600); const T=totals(); toast(`Preu actualitzat: ${fmtU.format(T.curO.usd)} (${priceLabel(T).short}).`); } return; }
     await sleep(1500);
     let p2=null; try{ p2=await av({function:'FX_DAILY',from_symbol:'EUR',to_symbol:'USD'}); if(!p2['Time Series FX (Daily)']){ await sleep(2200); p2=await av({function:'FX_DAILY',from_symbol:'EUR',to_symbol:'USD'}); } }catch(e){}
     const ts2=p2 && p2['Time Series FX (Daily)'];
@@ -2052,29 +2100,40 @@ $('updBtn').addEventListener('click', async ()=>{
 
 // ---------- load & auth ----------
 async function loadData(){
+  // last data seen on this device: shown at once, while the account loads (and when there is no connection)
+  if(!buys.length && user) try{ const k=JSON.parse(localStorage.getItem('dades')||'null'); if(k && k.u===user.id && k.buys.length){ buys=k.buys; prices=k.prices||[]; loadObjLocal(); render(); $('appView').classList.remove('loading'); } }catch(e){}
   const [c,p,g]=await Promise.all([
     sb.from('compres').select('*').order('data'),
     sb.from('preus').select('*').order('data'),
     sb.from('config').select('*').maybeSingle()
   ]);
-  if(c.error||p.error){ toast("No s'han pogut carregar les dades: "+((c.error||p.error).message)); }
-  buys=(c.data||[]).map(b=>({...b, valor:+b.valor, preu:+b.preu, comissio:+b.comissio, accions:+b.accions}));
-  prices=p.data||[]; avKey=(g.data&&g.data.av_key)||''; fhKey=(g.data&&g.data.fh_key)||''; tdKey=(g.data&&g.data.td_key)||''; loadObjLocal(); if(g.data && g.data.objectius) setObjFromRow(g.data.objectius);
+  if(!user) return;
+  const down = c.error||p.error||g.error;
+  if(down) toast(buys.length ? "Sense connexió amb el teu compte: veus les últimes dades desades en aquest dispositiu." : "No s'han pogut carregar les dades: "+down.message);
+  if(!c.error) buys=(c.data||[]).map(b=>({...b, valor:+b.valor, preu:+b.preu, comissio:+b.comissio, accions:+b.accions}));
+  if(!p.error) prices=p.data||[];
+  if(!c.error && !p.error) try{ localStorage.setItem('dades',JSON.stringify({u:user.id,buys,prices})); }catch(e){}
+  loadObjLocal();
+  if(g.error){ render(); $('appView').classList.remove('loading'); return; }
+  avKey=(g.data&&g.data.av_key)||''; fhKey=(g.data&&g.data.fh_key)||''; tdKey=(g.data&&g.data.td_key)||''; if(g.data && g.data.objectius) setObjFromRow(g.data.objectius);
   ampRatio = g.data && g.data.amp_ratio!=null ? +g.data.amp_ratio : null; ampDate = (g.data && g.data.amp_date) || null; showAmp();
   render(); $('appView').classList.remove('loading');
-  refreshLive().then(()=>setTimeout(loadOhlc, 1500)); refreshBars().then(ok=>{ if(ok) render(); });
+  refreshLive().then(async ()=>{ await sleep(1500); await loadOhlc(); await sleep(1500); if(user) loadBtcHist(); }); refreshBars().then(ok=>{ if(ok) render(); });
 }
 
 // ---------- live price (Finnhub) + live EUR/USD (Alpha Vantage, at most once an hour) ----------
-let liveBusy=false, liveTimer=null;
+let liveBusy=false, liveTimer=null, fxFail=0;
 function knownFx(){ const s=[...HIST.map(h=>[h[0],h[2]]), ...prices.filter(p=>!p.fx_est&&+p.fx>0).map(p=>[p.data,+p.fx])].sort((a,b)=>a[0]<b[0]?-1:1); return s[s.length-1][1]; }
 async function getLiveFx(){
   if(liveFx && Date.now()-liveT < 60*60e3) return {fx:liveFx, est:false};
   try{ const c=JSON.parse(localStorage.getItem('fxLive')||'null'); if(c && Date.now()-c.t < 60*60e3){ liveFx=c.fx; liveT=c.t; return {fx:c.fx, est:false}; } }catch(e){}
+  if(Date.now()-fxFail < 10*60e3) return {fx:knownFx(), est:true};
+  if(tdKey){ try{ const j=await (await fetch('https://api.twelvedata.com/exchange_rate?'+new URLSearchParams({symbol:'EUR/USD',apikey:tdKey}), {cache:'no-store', signal:AbortSignal.timeout(10000)})).json(), r=+(j&&j.rate), k=knownFx();
+      if(r>k*.8 && r<k*1.2){ liveFx=r; liveT=Date.now(); try{ localStorage.setItem('fxLive',JSON.stringify({fx:r,t:liveT})); }catch(e){} return {fx:r, est:false}; } }catch(e){} }
   if(avKey){ try{ const p=await av({function:'CURRENCY_EXCHANGE_RATE',from_currency:'EUR',to_currency:'USD'});
       const r=p && p['Realtime Currency Exchange Rate'] && +p['Realtime Currency Exchange Rate']['5. Exchange Rate'];
       if(r>0){ liveFx=r; liveT=Date.now(); try{ localStorage.setItem('fxLive',JSON.stringify({fx:r,t:liveT})); }catch(e){} return {fx:r, est:false}; } }catch(e){} }
-  return {fx:knownFx(), est:true};
+  fxFail=Date.now(); return {fx:knownFx(), est:true};
 }
 async function refreshLive(loud){
   if(!fhKey || liveBusy) return false; liveBusy=true;
