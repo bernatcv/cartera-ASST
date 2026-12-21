@@ -1899,7 +1899,7 @@ document.querySelectorAll('#tabbar button').forEach(b=>b.addEventListener('click
 function openSheet(id){ haptic(); const s=$(id), sc=$('scrim'); sc.hidden=false; s.hidden=false;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{ sc.classList.add('open'); s.classList.add('open'); placeThumbs(); })); }
 function closeSheets(){ const sc=$('scrim'); sc.classList.remove('open');
-  ['buySheet','setSheet'].forEach(id=>{ const s=$(id); if(s.hidden) return; s.classList.remove('open'); setTimeout(()=>{ if(!s.classList.contains('open')) s.hidden=true; }, reduced()?0:460); });
+  document.querySelectorAll('.sheet').forEach(s=>{ if(s.hidden) return; s.classList.remove('open'); setTimeout(()=>{ if(!s.classList.contains('open')) s.hidden=true; }, reduced()?0:460); });
   setTimeout(()=>{ if(!sc.classList.contains('open')) sc.hidden=true; }, reduced()?0:360); }
 $('scrim').addEventListener('click',closeSheets);
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeSheets));
