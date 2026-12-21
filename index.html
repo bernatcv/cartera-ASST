@@ -680,7 +680,7 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
 .pill.warn{color:var(--accent)}
 #objSheet .fgrid{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
 /* five tabs on the phone */
-@media (max-width:899px){ :root .tabbar button{flex:1 1 0;min-width:0;padding:6px 4px;font-size:10px;white-space:nowrap} }
+@media (max-width:899px){ :root .tabbar button{flex:1 1 0;min-width:0;padding:6px 0;font-size:var(--tabfs,10.5px);white-space:nowrap} :root .tabbar button[aria-current="page"]{font-weight:500} }
 /* ---- repàs general ---- */
 :root:not([data-theme="dark"]){--muted:#69665e;--tick:#69665e;--good:#0a7d12;--bad:#c4302f;--up:#0c930c}
 :root:not([data-theme="dark"]) :is(.caps,.pr-k,.taxhead>.lbl,.tip .tsub,.coin .nm){color:var(--accent2)}
@@ -692,7 +692,7 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
 .orow .tk:first-child{text-align:left}
 @media (max-width:899px){ html.sheet-open{overflow:hidden} input.f,select.f{font-size:16px} } /* 16px: the iPhone doesn't zoom in when typing */
 @media (min-width:900px){ .ogrid .ocard{margin-bottom:0;height:100%;align-content:start} .ogrid{align-items:stretch} .brand h1{min-width:144px} .brand .tk{min-width:128px} }
-@media (max-width:350px){ .tabbar .wide{display:none} }
+@media (max-width:599px){ .tabbar .wide{display:none} }
 /* ---- inici: guany d'avui i resum d'objectius ---- */
 :root{--pop2:#fff} :root[data-theme="dark"]{--pop2:#0d0f13}
 .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:12px} .hero-l{display:grid;min-width:0;flex:1}
@@ -702,9 +702,10 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
 .gs-h{display:flex;align-items:center;justify-content:space-between;gap:10px} .gs-t{display:flex;align-items:center;gap:7px;font-family:var(--display);font-weight:600;font-size:14px} .gs-t svg{width:17px;height:17px;color:var(--accent);flex:none}
 .gstrip .pill{flex:none;white-space:nowrap} .gstrip .pbar{display:block} .gs-n{font-family:var(--mono);font-size:11px;color:var(--muted)}
 @media (min-width:900px){ .gstrip{margin:0 0 16px;padding:14px 18px} }
-/* ---- gràfic: preu o cartera, compres com a triangles ---- */
-.ch-r{display:grid;justify-items:end;gap:6px;flex:none} #kindSeg button{flex:none;min-height:26px;padding:0 10px;font-size:11.5px} .legend .sw-d,.sw-d{width:11px;height:9px;border:0;border-radius:0;background:var(--buy)!important;clip-path:polygon(50% 0,100% 100%,0 100%)}
+/* ---- gràfic: preu o cartera ---- */
+.chhead{position:relative} .ch-l{flex:1} .ch-r{position:absolute;top:2px;right:4px;display:grid;justify-items:end;gap:5px} .chhead .pr-k,.chhead .pr-v{max-width:calc(100% - 126px)} .chhead .pr-k{white-space:nowrap} .chhead .pr-v{min-height:38px;line-height:38px} #kindSeg button{flex:none;min-height:26px;padding:0 10px;font-size:11.5px}
 .rngwrap .ibtn[hidden]{display:none}
+#themeSeg button{flex:1 1 auto;padding:0 12px}
 /* ---- compres per mes ---- */
 .mgrp{display:grid;gap:6px} .mhead{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer;padding:11px 12px;border-radius:12px;background:var(--panel2);border:.8px solid var(--line)}
 .chev{width:14px;height:14px;flex:none;color:var(--accent);transition:transform .25s var(--ease)} .open>.mhead .chev,.mrow.open .chev{transform:rotate(90deg)}
@@ -980,11 +981,11 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
 
 <nav class="tabbar" id="tabbar" aria-label="Seccions" hidden>
   <span class="ind" id="tabInd" aria-hidden="true"></span>
-  <button type="button" data-v="vInici" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Inici</button>
-  <button type="button" data-v="vCompres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>Compres</button>
+  <button type="button" data-v="vInici" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>Inici</span></button>
+  <button type="button" data-v="vCompres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg><span>Compres</span></button>
   <button type="button" data-v="vBtc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 3 4-6 5 4"/><path d="M3 7l5 3 4-4 4 5 5-3" opacity=".5"/></svg><span>BTC<span class="wide"> vs ASST</span></span></button>
-  <button type="button" data-v="vSim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>Simulador</button>
-  <button type="button" data-v="vObj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Objectius</button>
+  <button type="button" data-v="vSim"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span>Simulador</span></button>
+  <button type="button" data-v="vObj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span>Objectius</span></button>
 </nav>
 
 <!-- ============ SHEETS ============ -->
@@ -1492,12 +1493,6 @@ paintStyleBtn();
 const glowPlugin = { id:'glow',
   beforeDatasetDraw(c,args){ if(args.index!==1 || velasOn()) return; const ctx=c.ctx; ctx.save(); ctx.shadowColor=cssv('--lc2')+'73'; ctx.shadowBlur=14; ctx.shadowOffsetY=5; },
   afterDatasetDraw(c,args){ if(args.index!==1 || velasOn()) return; c.ctx.restore(); } };
-// purchases: a triangle under the chart and a small dot on the line, joined while the finger is on them
-const buyPlugin = { id:'buyDots', afterDatasetsDraw(c){ const ds=c.data.datasets[0].data; if(!ds.length) return; const xs=c.scales.x, ys=c.scales.y, {left,right,top,bottom}=c.chartArea, ctx=c.ctx;
-  const act=(c.tooltip&&c.tooltip.getActiveElements()||[]).filter(e=>e.datasetIndex===0).map(e=>e.index); ctx.save();
-  ds.forEach((p,i)=>{ const x=xs.getPixelForValue(p.x), y=ys.getPixelForValue(p.ly); if(x<left-1||x>right+1||y<top-1||y>bottom) return; const on=act.includes(i);
-    if(on){ ctx.strokeStyle=cssv('--accent'); ctx.lineWidth=1; ctx.setLineDash([2,3]); ctx.beginPath(); ctx.moveTo(x,y+5); ctx.lineTo(x,ys.getPixelForValue(p.y)-p.r); ctx.stroke(); ctx.setLineDash([]); }
-    ctx.beginPath(); ctx.arc(x,y,on?4.5:2.8,0,Math.PI*2); ctx.fillStyle=cssv('--buy'); ctx.fill(); ctx.strokeStyle=cssv('--accent'); ctx.lineWidth=1.3; ctx.stroke(); }); ctx.restore(); } };
 const candlePlugin = { id:'candles', beforeDatasetsDraw(c){
   if(!velasOn() || !candles.length) return;
   const xs=c.scales.x, ys=c.scales.y, ctx=c.ctx, {left,right,top,bottom}=c.chartArea;
@@ -1565,7 +1560,7 @@ function externalTip(ctx){
   } else { const r=it.raw; html=`<b>${r.intra ? otherDay(r)+(r.open?'Obertura · ':'')+hhmm(r.t) : r.bar ? fd(r.d)+' · '+hhmm(r.t) : fd(r.d)+(r.live?' · '+hhmm(r.t):'')}</b><span class="num">${(r.intra||r.bar)?'Preu':(r.live?'Últim preu':'Tancament')}: ${fmtE.format(r.y)}</span><span class="num">En dòlars: ${r.est?'≈ ':''}${fmtU.format(r.usd)}</span>`; }
   el.innerHTML=html; el.style.opacity=1;
   const box=$('chartbox'), w=el.offsetWidth, h=el.offsetHeight;
-  const bx=it.element.x, by=lineIt ? lineIt.element.y : it.element.y, br=10;
+  const bx=it.element.x, by=it.element.y, br=(it.element.options&&it.element.options.radius)||10;
   let x=bx - w/2; x=Math.max(4, Math.min(box.clientWidth-w-4, x));
   // always above the finger: if there is no room inside the chart, it rises over the card's header (never under the finger, never over the text below the card)
   const card=box.closest('.card'), minY = card ? card.getBoundingClientRect().top - box.getBoundingClientRect().top + 8 : 0;
@@ -1580,10 +1575,10 @@ function drawChart(T, asc, maxV){
   lastDraw=[T, asc, maxV];
   const port=portOn(), held=heldAt(), first=asc.length? asc[0].data : '', nowV = port ? T.val : T.cur; axF = port ? v=>fmtN0.format(v) : v=>fmtN.format(v);
   const toPort=a=>{ for(const p of a){ const h=held(p.d); p.px=p.y; p.y*=h.sh; p.usd*=h.sh; if(!dayMode) p.inv=h.inv; } };
-  const tri=v=>(desk?5:4.5)+(desk?7:6)*Math.sqrt(Math.min(1,v/maxV));
-  // purchases that fall on the same point share one triangle
+  const rad=v=>(desk?6:5)+(desk?13:11)*Math.sqrt(Math.min(1,v/maxV));
+  // purchases that fall on the same point share one bubble
   const mergeB=list=>{ const m=new Map(); for(const p of list){ const k=p.x.toFixed(2), g=m.get(k); if(g) g.bs.push(p.b); else m.set(k,{x:p.x,ly:p.ly,b:p.b,bs:[p.b],intra:p.intra}); }
-    return [...m.values()].map(g=>({...g,y:g.ly,r:tri(g.bs.reduce((a,b)=>a+ +b.valor,0))})).filter(g=>g.x>=minX-.3 && g.x<=maxX+.3).sort((a,c)=>c.r-a.r); };
+    return [...m.values()].map(g=>({...g,y:g.ly,r:rad(g.bs.reduce((a,b)=>a+ +b.valor,0))})).filter(g=>g.x>=minX-.3 && g.x<=maxX+.3).sort((a,c)=>c.r-a.r); };
   let line, lastX, minX, maxX, bub, vis, pcEur=null, xTick, xIdx=null;
   if(dayMode){
     // 1D: one session in 5-minute points. Earlier sessions sit to the left, one after the other (no nights, no weekends),
@@ -1688,15 +1683,14 @@ function drawChart(T, asc, maxV){
     if(q || port) $('hExt').hidden=true; else paintExt(T);
     if(!$('hPriceRow').classList.contains('scrub')) paintHead(headDef);
   }
-  // the triangles live in their own strip under the prices
-  const lo=Math.min(...vis), hi=Math.max(...vis), boxH=Math.max(150, ($('chartbox').clientHeight||240)-42), sp=(hi-lo)||Math.abs(hi)*.05||1, strip=bub.length ? (desk?30:26) : 0;
-  const yMax=hi+sp*.08, total=(sp*1.16)/(1-strip/boxH), yMin=yMax-total, floorY=yMin+total*strip/boxH;
-  bub.forEach(p=>{ p.y=yMin+total*(4+p.r*.5)/boxH; });
+  // room above and below so the bubbles are never cut
+  const lo=Math.min(...vis), hi=Math.max(...vis), boxH=Math.max(150, ($('chartbox').clientHeight||240)-42), sp=(hi-lo)||Math.abs(hi)*.05||1;
+  const pad=Math.max(sp*.08, bub.length ? sp*((desk?19:16)+4)/boxH : 0), yMin=lo-pad, yMax=hi+pad, total=yMax-yMin;
   const velas = velasOn() && candles.length>0;
   const lc1=cssv('--lc1'), lc2=cssv('--lc2');
   curTag = headDef.pan ? {v:nowV, col:cssv('--muted')} : headBase || headDef.inv!=null ? {v:nowV, col: nowV>=(headDef.inv!=null ? headDef.inv : headBase.eur) ? cssv('--up') : cssv('--down')} : {v:nowV, col:ink};
   const data={datasets:[
-    {type:'bubble',label:'Compres',clip:false,data:bub,pointStyle:'triangle',backgroundColor:buyC,borderColor:cssv('--pop2'),borderWidth:1,hoverBackgroundColor:acc,hoverBorderColor:acc,hoverRadius:2,order:0,
+    {type:'bubble',label:'Compres',clip:false,data:bub,backgroundColor:buyC+'E6',borderColor:acc,borderWidth:1.5,hoverBorderColor:acc,hoverBorderWidth:2.5,hoverRadius:4,order:0,
       animations: animMode==='none' ? {} : {radius:{from:0,duration:700,easing:'easeOutBack',delay:(c)=>c.type==='data'? (animMode==='first'?650:200)+c.dataIndex*110 : 0}}},
     {type:'line',label:'Preu',data:line,
       borderColor: velas ? 'transparent' : (c)=>{ const {ctx,chartArea}=c.chart; if(!chartArea) return lc2; const g=ctx.createLinearGradient(chartArea.left,0,chartArea.right,0); g.addColorStop(0,lc1); g.addColorStop(1,lc2); return g; },
@@ -1716,13 +1710,13 @@ function drawChart(T, asc, maxV){
       x:{type:'linear',min:minX,max:maxX,grid:{display: velasOn(), color:grid,drawTicks:false},border:{display:false,dash:[]},
         ticks:{color:muted,font:{family:"'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",size:11},maxRotation:0,autoSkip:!xIdx,maxTicksLimit:xIdx?undefined:(desk?10:5),callback:xTick},
         afterBuildTicks: xIdx ? (ax=>{ ax.ticks=xIdx.map(v=>({value:v})); }) : undefined},
-      y:{position:'right',min:yMin, max:yMax,grid:{color:c=>c.tick && c.tick.value<floorY ? 'transparent' : grid,drawTicks:false},border:{display:false,dash:[]},ticks:{includeBounds:false,color:muted,font:{family:"'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",size:11},maxTicksLimit:7,padding:6,callback:v=>v<floorY || Math.abs(v-nowV)<total*.045 ? '' : axF(v)}}
+      y:{position:'right',min:yMin, max:yMax,grid:{color:grid,drawTicks:false},border:{display:false,dash:[]},ticks:{includeBounds:false,color:muted,font:{family:"'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace",size:11},maxTicksLimit:7,padding:6,callback:v=>Math.abs(v-nowV)<total*.065 ? '' : axF(v)}}
     },
     plugins:{legend:{display:false},tooltip:{enabled:false,external:externalTip}}
   };
   if(animMode!=='none'){ const cv=$('chart'); cv.classList.remove('reveal'); void cv.offsetWidth; cv.classList.add('reveal'); }
   if(chart){ chart.data=data; chart.options=options; chart.update(animMode==='none'?'none':undefined); }
-  else chart=new Chart($('chart'),{data,options,plugins:[touchGate,glowPlugin,candlePlugin,crosshair,buyPlugin]});
+  else chart=new Chart($('chart'),{data,options,plugins:[touchGate,glowPlugin,candlePlugin,crosshair]});
 }
 // ---------- gestures on the chart ----------
 // finger: drag sideways = move back/forward in time; hold still ~½ s = price line and purchase cards (as before); a quick tap still shows what is under it
@@ -1758,7 +1752,7 @@ $('chartbox').addEventListener('touchend',()=>{ clearTimeout(tipT);
   tipT=setTimeout(()=>{ if(chart){ chart.setActiveElements([]); chart.tooltip.setActiveElements([],{x:0,y:0}); chart.update('none'); } $('tip').style.opacity=0; if(headDef) paintHead(headDef); }, onBubble?2500:250); });
 $('chartbox').addEventListener('mouseleave',()=>{ if(headDef) paintHead(headDef); });
 document.querySelectorAll('#rng button').forEach(b=>b.addEventListener('click',()=>{ haptic(); range=+b.dataset.r; chartMode='range'; panShift=0; document.querySelectorAll('#rng button').forEach(x=>x.setAttribute('aria-pressed',x===b)); render(); }));
-let rzT; addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ if(!user) return; paintTitle(); render(); placeThumbs(); placeInd(); fitAll(); },200); });
+let rzT; addEventListener('resize',()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ if(!user) return; paintTitle(); render(); placeThumbs(); fitTabs(); placeInd(); fitAll(); },200); });
 
 // ---------- BTC vs ASST ----------
 const BTC_EMB = [["2026-08-13",55006],["2026-08-14",54469],["2026-08-15",54515],["2026-08-16",54303],["2026-08-17",55662],["2026-08-18",55888],["2026-08-19",59331],["2026-08-20",62505],["2026-08-21",66974],["2026-08-22",65787],["2026-08-23",66512],["2026-08-24",67697],["2026-08-25",67247],["2026-08-26",67782],["2026-08-27",68911],["2026-08-28",67190],["2026-08-29",67582],["2026-08-30",67018],["2026-08-31",67629],["2026-09-01",66783],["2026-09-02",66736],["2026-09-03",69874],["2026-09-04",68648],["2026-09-05",68789],["2026-09-06",69179],["2026-09-07",68038],["2026-09-08",67495],["2026-09-09",67318],["2026-09-10",65951],["2026-09-11",66588],["2026-09-12",66666],["2026-09-13",66264],["2026-09-14",67678],["2026-09-15",65527],["2026-09-16",66409],["2026-09-17",66551],["2026-09-18",70332],["2026-09-19",70645],["2026-09-20",70698],["2026-09-21",75538],["2026-09-22",75259],["2026-09-23",74157],["2026-09-24",74202],["2026-09-25",73841],["2026-09-26",74158],["2026-09-27",74226],["2026-09-28",73429],["2026-09-29",73750],["2026-09-30",73778],["2026-10-01",75400],["2026-10-02",75144],["2026-10-03",75350],["2026-10-04",76859],["2026-10-05",76463],["2026-10-06",76015],["2026-10-07",74369],["2026-10-08",72873],["2026-10-09",73743],["2026-10-10",74059],["2026-10-11",74701],["2026-10-12",73269],["2026-10-13",74206],["2026-10-14",72921],["2026-10-15",73252],["2026-10-16",72545],["2026-10-17",72479],["2026-10-18",73072],["2026-10-19",72999],["2026-10-20",73869],["2026-10-21",74818],["2026-10-22",72469],["2026-10-23",72434],["2026-10-24",72159],["2026-10-25",71354],["2026-10-26",71601],["2026-10-27",72599],["2026-10-28",72861],["2026-10-29",69581],["2026-10-30",69236],["2026-10-31",69427],["2026-11-01",70171],["2026-11-02",68546],["2026-11-03",69042],["2026-11-04",71612],["2026-11-05",67702],["2026-11-06",67981],["2026-11-07",68021],["2026-11-08",67066],["2026-11-09",67091],["2026-11-10",66008],["2026-11-11",66659],["2026-11-12",64614]];   // Alpha Vantage, BTC/EUR daily close (fallback until the app downloads the full history)
@@ -2037,6 +2031,11 @@ document.querySelectorAll('#pageNav button').forEach(b=>b.addEventListener('clic
 
 // ---------- tabs (phone) ----------
 const TABS=['vInici','vCompres','vBtc','vSim','vObj'];
+// labels of the bottom bar: same size for all, as big as fits inside the narrowest case (also with large text set on the phone)
+function fitTabs(){ const bar=$('tabbar'); if(!bar.offsetWidth) return; const bs=[...bar.querySelectorAll('button')]; let sz=11; bar.style.setProperty('--tabfs',sz+'px');
+  const over=()=>bs.some(b=>{ const t=b.querySelector('span:not(.rip)'); return t.scrollWidth>b.clientWidth-12 || t.offsetWidth>b.clientWidth-12; });
+  while(sz>7.5 && over()){ sz-=.25; bar.style.setProperty('--tabfs',sz+'px'); } }
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(()=>{ fitTabs(); placeInd(); placeThumbs(); });
 function placeInd(){ const a=document.querySelector('#tabbar button[aria-current="page"]'), ind=$('tabInd'); if(!a||!ind) return;
   ind.style.width=a.offsetWidth+'px'; ind.style.height=a.offsetHeight+'px'; ind.style.top=a.offsetTop+'px'; ind.style.transform=`translateX(${a.offsetLeft}px)`; }
 document.querySelectorAll('#tabbar button').forEach(b=>b.addEventListener('click',()=>{
@@ -2278,7 +2277,7 @@ function startLiveTimer(){ clearInterval(liveTimer); liveTimer=setInterval(async
 startLiveTimer();
 function showApp(){ $('loginView').hidden=true; $('appView').hidden=false; $('tabbar').hidden=false;
   let i=0; document.querySelectorAll('#vBtc .coin, #vBtc .band, #vBtc .btcchart, #vBtc .btcbars, #vBtc .amp, #appView .top, #vInici .hero, #vInici .tile, #goalStrip, #vInici .chartcard, #vInici .updline, .bwrap .sectionhead, .bwrap .card.sum, .simwrap > *, .simres .tile').forEach(el=>{ el.classList.add('stg'); el.style.setProperty('--i', i++ % 12); });
-  requestAnimationFrame(()=>{ placeThumbs(); placeInd(); }); }
+  requestAnimationFrame(()=>{ placeThumbs(); fitTabs(); placeInd(); }); }
 function showLogin(msg){ $('appView').hidden=true; $('tabbar').hidden=true; $('loginView').hidden=false; if(msg){ $('lMsg').className='msg err'; $('lMsg').textContent=msg; } }
 $('loginForm').addEventListener('submit', async e=>{
   e.preventDefault(); $('lBtn').disabled=true; $('lMsg').textContent='';
