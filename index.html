@@ -712,7 +712,9 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
 /* ---- objectius: ritme, consells i salut de Strive ---- */
 .ogrid[hidden]{display:none!important} .objseg{display:flex;margin:0 0 12px} .objseg button{flex:1 1 0;white-space:nowrap}
 .pace{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 9px} .pace b{font-family:var(--display);font-weight:700;font-size:28px;letter-spacing:-.02em;line-height:1.15} .pace span{font-size:12.5px;color:var(--ink2)}
-.ptop{margin-top:6px} .ptab{display:grid} .ptab div{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:7px 8px;border-top:.8px solid var(--line);font-size:12.5px;align-items:baseline} .ptab div:first-child{border-top:0} .ptab span{color:var(--ink2)} .ptab span+span{font-family:var(--mono);font-size:12px;text-align:right} .ptab b{font-family:var(--display);font-weight:600;text-align:right} .ptab .on{background:var(--panel2);border-radius:8px;border-color:transparent} .ptab .on span{color:var(--ink)} .ptab .on b{color:var(--accent)}
+.pace2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .pace2 .pace{display:grid;gap:1px;align-content:start} .pace2 .pace:first-child b{color:var(--accent)}
+.ptop{margin-top:6px} .ptab{display:grid} .ptab div{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:7px 8px;border-top:.8px solid var(--line);font-size:12.5px;align-items:baseline} .ptab div:first-child{border-top:0} .ptab span{color:var(--ink2)} .ptab span+span{font-family:var(--mono);font-size:12px;text-align:right} .ptab b{font-family:var(--display);font-weight:600;text-align:right} .ptab .hd span,.ptab .hd span+span{font-family:var(--sans);font-size:11px;color:var(--muted);padding:0} .ptab .hd{padding-top:3px;padding-bottom:3px} .ptab .hd span+span{text-align:right} .ptab .hd+div{border-top:0} .lbl[hidden]{display:none}
+.ptab .on{background:var(--panel2);border-radius:8px;border-color:transparent} .ptab .on span{color:var(--ink)} .ptab .on b{color:var(--accent)}
 .olist .otx b{font-weight:600;color:var(--ink)} .olist .otx{color:var(--ink2)} .olist .tk{white-space:nowrap} .olist li.bad .oic,.olist li.bad .tk{color:var(--bad)}
 .svcalc{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink)} .svcalc input.f{width:92px;min-height:40px;margin:0;text-align:right} .ostate b{color:var(--accent);font-weight:600}
 .himp{margin:4px 0 0;padding:10px 12px;border-radius:10px;background:var(--panel2);font-size:12.5px;line-height:1.5;color:var(--ink2)} .himp b{color:var(--ink);font-weight:600}
@@ -965,14 +967,16 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
           <div class="tile"><span class="lbl">Preu mitjà</span><span class="v" id="oAvg">–</span><span class="n" id="oAvgN">–</span></div>
           <div class="tile"><span class="lbl">Al teu ritme</span><span class="v" id="oEta">–</span><span class="n" id="oEtaN">–</span></div>
         </div>
+        <span class="lbl ptop">Si compleixes l'objectiu setmanal</span>
+        <div class="ptab" id="pMil"></div>
       </div>
       <div class="card ocard">
-        <span class="caps">Quant he d'invertir cada setmana?</span>
-        <div class="pace"><b id="pW">–</b><span id="pWn">per setmana, al preu d'ara</span></div>
+        <span class="caps">Objectiu setmanal</span>
+        <div class="pace2"><div class="pace"><b id="pS">–</b><span>accions cada setmana</span></div><div class="pace"><b id="pW">–</b><span id="pWn">cada setmana, al preu d'ara</span></div></div>
         <p class="ostate" id="pTxt"></p>
         <div class="orow"><span>Aquesta setmana</span><span class="tk" id="pWk">–</span></div>
         <div class="pbar"><i id="pBar"></i></div>
-        <span class="lbl ptop">Si el preu fos un altre</span>
+        <span class="lbl ptop">Quant invertir si canvia el preu</span>
         <div class="ptab" id="pTab"></div>
       </div>
       <div class="card ocard">
@@ -1977,7 +1981,7 @@ function paceOf(T){ const now=Date.parse(today()), wd=(new Date(now).getUTCDay()
   const needWk=end ? Math.max(0,left+wkSh)*T.cur/Math.max(1,(end-mon)/(7*DAY)) : null; // this week's target, fixed from Monday
   const first=buys.length ? Date.parse([...buys].sort(byDate)[0].data) : now, span=Math.max(1,Math.min(8,(now-first)/(7*DAY)));
   const real=buys.filter(b=>Date.parse(b.data)>now-span*7*DAY).reduce((a,b)=>a+ +b.valor,0)/span;
-  return {left,weeks,need,needWk,wk,end,late:end!=null&&now>end,real,span,total:left*T.cur,mon,done:gs>0&&left<=0}; }
+  return {left,weeks,need,needWk,wkSh,now,shWk:end ? Math.max(0,left+wkSh)/Math.max(1,(end-mon)/(7*DAY)) : null,wk,end,late:end!=null&&now>end,real,span,total:left*T.cur,mon,done:gs>0&&left<=0}; }
 // where you stand this week (used by the goals page and by the summary at the top)
 const ST_TXT={done:'objectiu fet',ok:'setmana feta',buy:'toca comprar',wait:'pots esperar'}, ST_CLS={done:'pos',ok:'pos',buy:'pos',wait:'warn'};
 function buyState(T){ const O=OBJ, P=paceOf(T), last=[...buys].sort(byDate).pop();
@@ -1988,9 +1992,9 @@ function buyState(T){ const O=OBJ, P=paceOf(T), last=[...buys].sort(byDate).pop(
   let st, advice;
   if(P.done){ st='done'; advice='Ja tens les accions que volies. Posa un objectiu nou amb el llapis.'; }
   else if(P.need==null){ st='wait'; advice = P.late ? 'La data de l\'objectiu ja ha passat. Canvia-la amb el llapis.' : 'Posa una data límit amb el llapis per calcular el ritme.'; }
-  else if(P.wk>=P.needWk*.98){ st='ok'; advice = drop ? `Setmana feta. Com que ha baixat un ${nf1.format(-chg*100)} % des de l'última compra, pots avançar la següent: uns ${amt}${dbl?' (el doble)':''}.` : `Setmana feta. Pròxima compra: a partir del ${monday}, uns ${fmtE0.format(P.need)}.`; }
+  else if(P.wkSh>=P.shWk*.98){ st='ok'; advice = drop ? `Setmana feta. Com que ha baixat un ${nf1.format(-chg*100)} % des de l'última compra, pots avançar la següent: uns ${amt}${dbl?' (el doble)':''}.` : `Setmana feta. Pròxima compra: a partir del ${monday}, unes ${nf1.format(P.left/P.weeks)} accions (${fmtE0.format(P.need)}).`; }
   else if(rise5!=null && O.noRise && rise5*100>=O.noRise){ st='wait'; advice=`Ha pujat un ${nf1.format(rise5*100)} % en 5 dies. Segons la teva regla, espera uns dies: tens fins diumenge.`; }
-  else { st='buy'; const rest=Math.max(0,P.needWk-P.wk)*(dbl?2:1); advice=`Aquesta setmana et falten uns ${fmtE0.format(rest)}${dbl?' (el doble, perquè ha baixat molt)':''} per anar al ritme.`; }
+  else { st='buy'; const rest=Math.max(0,P.shWk-P.wkSh)*(dbl?2:1); advice=`Aquesta setmana et falten unes ${nf1.format(rest)} accions (${fmtE0.format(rest*T.cur)})${dbl?', el doble perquè ha baixat molt,':''} per anar al ritme.`; }
   return {st,advice,P,last,lastP,chg,target,target2,rise5}; }
 function renderStrip(T){ const S=buyState(T), gs=+OBJ.goalShares||0, n0=nf0;
   $('gsT').textContent = gs ? `${n0.format(T.sh)} de ${n0.format(gs)} accions` : 'Objectius'; $('gsBar').style.width=(gs? Math.min(100,T.sh/gs*100) : 0)+'%';
@@ -2016,11 +2020,14 @@ function renderObj(){
   else if(P.real>0){ const ym=isoDay(Date.now()+P.total/P.real*7*DAY).slice(0,7); $('oEta').textContent=monthLbl(ym); $('oEta').className='v '+(okMonth(O.goalDate) && ym>O.goalDate ? 'neg' : 'pos'); $('oEtaN').textContent=`${fmtE0.format(P.real)}/setmana, ${P.span>=8?'últimes 8':'fins ara'}`; }
   else { $('oEta').textContent='–'; $('oEta').className='v'; $('oEtaN').textContent=''; }
   // weekly pace
-  $('pW').textContent = P.done ? 'Fet' : P.need!=null ? fmtE0.format(P.need) : '–'; $('pWn').textContent = P.done||P.need==null ? '' : `per setmana, amb ASST a ${fmtE.format(T.cur)}`;
+  $('pW').textContent = P.done ? 'Fet' : P.need!=null ? fmtE0.format(P.need) : '–'; $('pWn').textContent = `cada setmana, a ${fmtE.format(T.cur)}`; $('pS').textContent = P.done ? 'Fet' : P.need!=null ? nf1.format(P.left/P.weeks) : '–';
   $('pTxt').textContent = P.done ? 'Ja has arribat a l\'objectiu.' : P.late ? `La data ja ha passat i encara falten ${nf0.format(P.left)} accions. Canvia-la amb el llapis.` : P.need==null ? 'Posa una data límit amb el llapis.' :
-    `Et falten ${nf0.format(P.left)} accions i ${nf0.format(P.weeks)} setmanes: unes ${nf1.format(P.left/P.weeks)} accions cada setmana. En total, uns ${fmtE0.format(P.total)}, i el preu mitjà quedaria a ${fmtE.format((T.inv+P.total)/(T.sh+P.left))}.`;
-  $('pWk').textContent = P.need!=null ? `${fmtE0.format(P.wk)} de ${fmtE0.format(P.needWk)}` : fmtE0.format(P.wk); setBar('pBar', P.need!=null && P.needWk ? P.wk/P.needWk : 0);
-  $('pTab').innerHTML = P.need==null||P.done ? '' : [[.5,'-50 %'],[.75,'-25 %'],[1,'Ara'],[1.5,'+50 %'],[2,'El doble']].map(([k,l])=>`<div class="${k===1?'on':''}"><span>${l}</span><span>${fmtE.format(T.cur*k)}</span><b>${fmtE0.format(P.need*k)}</b></div>`).join('');
+    `Et falten ${nf0.format(P.left)} accions i ${nf0.format(P.weeks)} setmanes. En total, uns ${fmtE0.format(P.total)}, i el preu mitjà quedaria a ${fmtE.format((T.inv+P.total)/(T.sh+P.left))}.`;
+  $('pWk').textContent = `${nf1.format(P.wkSh)}${P.need!=null&&!P.done ? ` de ${nf1.format(P.shWk)}` : ''} accions`; setBar('pBar', P.need!=null && P.shWk ? P.wkSh/P.shWk : 0);
+  // where you should be at the end of each quarter if every week is done
+  let ms=[]; if(P.need!=null && !P.done){ const d0=new Date(P.now); for(let q=Math.floor(d0.getUTCMonth()/3)*3+3, y=d0.getUTCFullYear();; q+=3){ const t=Date.UTC(y,q,0); if(t>=P.end) break; if(t-P.now>21*DAY) ms.push(t); } if(ms.length>5){ const k=Math.ceil(ms.length/5); ms=ms.filter((_,i)=>(ms.length-1-i)%k===0); } ms.push(P.end); }
+  $('pMil').previousElementSibling.hidden=!ms.length; $('pMil').innerHTML = (ms.length?'<div class="hd"><span>A finals de</span><span>Invertit</span><span>Accions</span></div>':'')+ms.map(t=>{ const add=P.left*(t-P.now)/(P.end-P.now), fi=t===P.end; return `<div class="${fi?'on':''}"><span>${monthLbl(isoDay(t).slice(0,7))}</span><span>${fmtE0.format(T.inv+add*T.cur)}</span><b>${nf0.format(T.sh+add)}</b></div>`; }).join('');
+  $('pTab').innerHTML = P.need==null||P.done ? '' : '<div class="hd"><span>Canvi</span><span>Preu ASST</span><span>Cada setmana</span></div>'+[[.5,'-50 %'],[.75,'-25 %'],[1,'Ara'],[1.5,'+50 %'],[2,'El doble']].map(([k,l])=>`<div class="${k===1?'on':''}"><span>${l}</span><span>${fmtE.format(T.cur*k)}</span><b>${fmtE0.format(P.need*k)}</b></div>`).join('');
   // tips and rules
   $('oChg').textContent = S.chg==null ? '–' : fmtP.format(S.chg); $('oChg').className='v '+(S.chg==null?'':cls(S.chg)); $('oChgN').textContent = S.lastP ? `${fds(S.last.data)} a ${fmtE.format(S.lastP)}` : 'encara no hi ha compres';
   $('oRise').textContent = S.rise5==null ? '–' : fmtP.format(S.rise5); $('oRise').className='v '+(S.rise5==null?'':cls(S.rise5)); $('oRiseN').textContent = S.rise5!=null && S.rise5*100>=O.noRise ? 'ha pujat molt de cop' : 'sessions de borsa';
