@@ -709,6 +709,17 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
  .chhead .pr-v{min-height:38px;line-height:38px} #kindSeg button{flex:none;min-height:26px;padding:0 10px;font-size:11.5px}
 .rngwrap .ibtn[hidden]{display:none}
 #themeSeg button{flex:1 1 auto;padding:0 12px}
+/* ---- objectius: ritme, consells i salut de Strive ---- */
+.ogrid[hidden]{display:none!important} .objseg{display:flex;margin:0 0 12px} .objseg button{flex:1 1 0;white-space:nowrap}
+.pace{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 9px} .pace b{font-family:var(--display);font-weight:700;font-size:28px;letter-spacing:-.02em;line-height:1.15} .pace span{font-size:12.5px;color:var(--ink2)}
+.ptop{margin-top:6px} .ptab{display:grid} .ptab div{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:7px 8px;border-top:.8px solid var(--line);font-size:12.5px;align-items:baseline} .ptab div:first-child{border-top:0} .ptab span{color:var(--ink2)} .ptab span+span{font-family:var(--mono);font-size:12px;text-align:right} .ptab b{font-family:var(--display);font-weight:600;text-align:right} .ptab .on{background:var(--panel2);border-radius:8px;border-color:transparent} .ptab .on span{color:var(--ink)} .ptab .on b{color:var(--accent)}
+.olist .otx b{font-weight:600;color:var(--ink)} .olist .otx{color:var(--ink2)} .olist .tk{white-space:nowrap} .olist li.bad .oic,.olist li.bad .tk{color:var(--bad)}
+.svcalc{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink)} .svcalc input.f{width:92px;min-height:40px;margin:0;text-align:right} .ostate b{color:var(--accent);font-weight:600}
+.himp{margin:4px 0 0;padding:10px 12px;border-radius:10px;background:var(--panel2);font-size:12.5px;line-height:1.5;color:var(--ink2)} .himp b{color:var(--ink);font-weight:600}
+.crit{position:relative;height:10px;border-radius:99px;background:color-mix(in srgb,var(--good) 45%,transparent);margin:6px 0 4px} .crit i:first-child{position:absolute;left:0;top:0;bottom:0;border-radius:99px 0 0 99px;background:var(--bad)} .crit i+i{position:absolute;top:-4px;width:4px;height:18px;margin-left:-2px;border-radius:3px;background:var(--ink);box-shadow:0 0 0 2px var(--pop2)}
+.hbars{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;align-items:end;margin-top:4px} .hbars div{display:grid;justify-items:center;gap:3px;min-width:0} .hbars i{display:block;width:100%;max-width:44px;border-radius:5px 5px 0 0;background:color-mix(in srgb,var(--accent) 45%,transparent)} .hbars i.on{background:var(--accent)} .hbars b{font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--ink2)} .hbars span{font-size:10px;color:var(--muted);white-space:nowrap}
+.bwarn{margin:0;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.45;color:var(--ink);background:color-mix(in srgb,var(--accent) 14%,transparent);border:.8px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+@media (min-width:900px){ #vObj .objseg{width:340px;margin:0 auto 16px 0} .hsum{grid-column:1/-1} }
 /* ---- compres per mes ---- */
 .mgrp{display:grid;gap:6px} .mhead{position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer;padding:11px 12px;border-radius:12px;background:var(--panel2);border:.8px solid var(--line)}
 .chev{width:14px;height:14px;flex:none;color:var(--accent);transition:transform .25s var(--ease)} .open>.mhead .chev,.mrow.open .chev{transform:rotate(90deg)}
@@ -941,40 +952,69 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
 
   <!-- OBJECTIUS -->
   <section class="view" id="vObj" aria-label="Objectius">
-    <div class="objhead"><div><h2 class="objt"><em>Els meus</em> objectius</h2><span class="tk" id="oRev">–</span></div>
+    <div class="objhead"><div><h2 class="objt" id="oTitle"><em>Els meus</em> objectius</h2><span class="tk" id="oRev">–</span></div>
       <button class="ibtn" type="button" id="objEdit" aria-label="Edita els objectius"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button></div>
-    <div class="ogrid">
+    <div class="seg objseg" role="group" aria-label="Què vols veure" id="objSeg"><button type="button" data-o="obj" aria-pressed="true">Objectius</button><button type="button" data-o="salut" aria-pressed="false">Salut de Strive</button></div>
+    <div class="ogrid" id="oGoals">
       <div class="card ocard">
-        <span class="caps">Objectiu principal</span>
+        <span class="caps">Objectiu núm. 1</span>
         <div class="orow"><b class="otitle" id="oGoalT">–</b><span class="tk" id="oGoalD">–</span></div>
         <div class="pbar"><i id="oGoalBar"></i></div>
         <div class="orow"><span class="tk" id="oGoalP">–</span><span class="tk" id="oGoalR">–</span></div>
         <div class="tiles o2">
           <div class="tile"><span class="lbl">Preu mitjà</span><span class="v" id="oAvg">–</span><span class="n" id="oAvgN">–</span></div>
-          <div class="tile"><span class="lbl">Al ritme actual</span><span class="v" id="oEta">–</span><span class="n" id="oEtaN">–</span></div>
+          <div class="tile"><span class="lbl">Al teu ritme</span><span class="v" id="oEta">–</span><span class="n" id="oEtaN">–</span></div>
         </div>
       </div>
       <div class="card ocard">
-        <span class="caps">Límits de diners</span>
-        <div class="orow"><span>Aquest mes</span><span class="tk" id="oMonth">–</span></div>
-        <div class="pbar"><i id="oMonthBar"></i></div>
-        <div class="orow" style="margin-top:10px"><span>Total a ASST</span><span class="tk" id="oTotal">–</span></div>
-        <div class="pbar"><i id="oTotalBar"></i></div>
-        <div class="orow" style="margin-top:8px"><span class="tk" id="oReserve">–</span></div>
+        <span class="caps">Quant he d'invertir cada setmana?</span>
+        <div class="pace"><b id="pW">–</b><span id="pWn">per setmana, al preu d'ara</span></div>
+        <p class="ostate" id="pTxt"></p>
+        <div class="orow"><span>Aquesta setmana</span><span class="tk" id="pWk">–</span></div>
+        <div class="pbar"><i id="pBar"></i></div>
+        <span class="lbl ptop">Si el preu fos un altre</span>
+        <div class="ptab" id="pTab"></div>
       </div>
       <div class="card ocard">
-        <div class="orow"><span class="caps">Regles de compra</span><span class="pill" id="oState">–</span></div>
+        <div class="orow"><span class="caps">Consells de compra</span><span class="pill" id="oState">–</span></div>
+        <p class="ostate" id="oAdvice" role="status"></p>
         <div class="tiles o2">
           <div class="tile"><span class="lbl">Des de l'última</span><span class="v" id="oChg">–</span><span class="n" id="oChgN">–</span></div>
-          <div class="tile"><span class="lbl">Dies sense comprar</span><span class="v" id="oDays">–</span><span class="n" id="oDaysN">–</span></div>
+          <div class="tile"><span class="lbl">En 5 dies</span><span class="v" id="oRise">–</span><span class="n" id="oRiseN">–</span></div>
         </div>
-        <p class="ostate" id="oAdvice" role="status"></p>
+        <ul class="olist" id="oTips"></ul>
+        <span class="lbl ptop">Les teves regles</span>
         <ul class="olist" id="oRules"></ul>
       </div>
       <div class="card ocard">
-        <span class="caps">Quan parar o revisar</span>
-        <ul class="olist" id="oStops"></ul>
+        <span class="caps">Consells per estalviar</span>
+        <label class="svcalc" for="svIn"><span>Si estalvies</span><input class="f num" id="svIn" type="number" min="0" step="any" inputmode="decimal" value="50"><span>€ al mes</span></label>
+        <p class="ostate" id="svOut" role="status"></p>
+        <ul class="olist" id="oSave"></ul>
       </div>
+    </div>
+    <div class="ogrid" id="oHealth" hidden>
+      <div class="card ocard hsum"><div class="orow"><span class="caps">Estat general</span><span class="pill" id="hsS">–</span></div><p class="ostate" id="hsT"></p><span class="gs-n" id="hsD"></span></div>
+      <div class="card ocard"><div class="orow"><span class="caps">Bitcoin i el punt crític</span><span class="pill" id="h1S">–</span></div>
+        <div class="pace"><b id="h1V">–</b><span id="h1N">–</span></div>
+        <div class="crit" aria-hidden="true"><i id="h1Z"></i><i id="h1M"></i></div>
+        <div class="orow"><span class="tk" id="h1A">–</span><span class="tk" id="h1B">–</span></div>
+        <p class="himp" id="h1T"></p></div>
+      <div class="card ocard"><div class="orow"><span class="caps">Mesos de caixa</span><span class="pill" id="h2S">–</span></div>
+        <div class="pace"><b id="h2V">–</b><span id="h2N">–</span></div>
+        <div class="pbar"><i id="h2Bar"></i></div>
+        <p class="himp" id="h2T"></p></div>
+      <div class="card ocard"><div class="orow"><span class="caps">Bitcoin per acció</span><span class="pill" id="h3S">–</span></div>
+        <div class="pace"><b id="h3V">–</b><span id="h3N">–</span></div>
+        <div class="hbars" id="h3B"></div>
+        <p class="himp" id="h3T"></p></div>
+      <div class="card ocard"><div class="orow"><span class="caps">Confiança: SATA i SATS</span><span class="pill" id="h4S">–</span></div>
+        <div class="tiles o2"><div class="tile"><span class="lbl">SATA</span><span class="v" id="h4A">–</span><span class="n" id="h4An">–</span></div><div class="tile"><span class="lbl">SATS</span><span class="v" id="h4B">–</span><span class="n" id="h4Bn">–</span></div></div>
+        <p class="himp" id="h4T"></p></div>
+      <div class="card ocard"><span class="caps">Què pagues de més</span>
+        <div class="pace"><b id="h5V">–</b><span id="h5N">–</span></div>
+        <p class="himp" id="h5T"></p></div>
+      <div class="card ocard"><span class="caps">Quan parar o revisar</span><ul class="olist" id="oStops"></ul></div>
     </div>
   </section>
 
@@ -1004,6 +1044,7 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
     <div class="full" style="display:grid;gap:6px"><span class="lbl" id="bValL">Valor de la compra</span><output class="calc" id="bValOut" for="bSh bPrice bCom" aria-labelledby="bValL"><span><span id="bValTxt">–</span><span class="usdv" id="bValU"></span></span><small>calculat</small></output></div>
   </div>
   <p class="muted" style="margin:-4px 0 0;font-size:12px">Valor = accions × preu + comissió. El calcula l'app sola.</p>
+  <p class="bwarn" id="bWarn" role="status" hidden></p>
   <div class="actions"><button class="btn" type="submit" id="bSave">Desa la compra</button></div>
   <div class="actions" id="bDelRow" hidden><button class="btn danger" type="button" id="bDel">Esborra aquesta compra</button></div>
   <div class="msg" id="bMsg" role="status"></div>
@@ -1035,27 +1076,16 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
     <label class="f" for="oiShares">Accions a tenir<input class="f num" id="oiShares" type="number" min="1" step="1" inputmode="numeric"></label>
     <label class="f" for="oiDate">Data límit<input class="f" id="oiDate" type="month"></label>
     <label class="f" for="oiAvg">Preu mitjà objectiu (€)<input class="f num" id="oiAvg" type="number" min="0" step="any" inputmode="decimal"></label>
-    <label class="f" for="oiWeekly">Inversió setmanal (€)<input class="f num" id="oiWeekly" type="number" min="0" step="any" inputmode="decimal"></label>
   </div>
-  <div class="lbl">Límits de diners</div>
-  <div class="fgrid">
-    <label class="f" for="oiMonth">Màxim al mes (€)<input class="f num" id="oiMonth" type="number" min="0" step="any" inputmode="decimal"></label>
-    <label class="f" for="oiTotal">Topall total a ASST (€)<input class="f num" id="oiTotal" type="number" min="0" step="any" inputmode="decimal"></label>
-  </div>
-  <label class="f" for="oiReserve">Reserva que no toco mai<input class="f" id="oiReserve" type="text" maxlength="80"></label>
   <div class="lbl">Regles de compra</div>
   <div class="fgrid">
-    <label class="f" for="oiDrop">Comprar si baixa (%)<input class="f num" id="oiDrop" type="number" min="0" max="90" step="any" inputmode="decimal"></label>
-    <label class="f" for="oiDays">Comprar igualment després de (dies)<input class="f num" id="oiDays" type="number" min="1" step="1" inputmode="numeric"></label>
-    <label class="f" for="oiAmount">Import per compra (€)<input class="f num" id="oiAmount" type="number" min="0" step="any" inputmode="decimal"></label>
-    <label class="f" for="oiDouble">El doble si baixa (%)<input class="f num" id="oiDouble" type="number" min="0" max="90" step="any" inputmode="decimal"></label>
+    <label class="f" for="oiDrop">Avançar la compra si baixa (%)<input class="f num" id="oiDrop" type="number" min="0" max="90" step="any" inputmode="decimal"></label>
+    <label class="f" for="oiDouble">Posar-hi el doble si baixa (%)<input class="f num" id="oiDouble" type="number" min="0" max="90" step="any" inputmode="decimal"></label>
     <label class="f" for="oiRise">No comprar si ha pujat en 5 dies (%)<input class="f num" id="oiRise" type="number" min="0" step="any" inputmode="decimal"></label>
   </div>
-  <div class="lbl">Quan parar o revisar</div>
+  <div class="lbl">Salut de Strive</div>
   <div class="fgrid">
     <label class="f" for="oiSata">Avís si SATA és per sota de ($)<input class="f num" id="oiSata" type="number" min="0" step="any" inputmode="decimal"></label>
-    <label class="f" for="oiPct">Màxim d'ASST al meu patrimoni (%)<input class="f num" id="oiPct" type="number" min="0" max="100" step="any" inputmode="decimal"></label>
-    <label class="f" for="oiWealth">El meu patrimoni total (€)<input class="f num" id="oiWealth" type="number" min="0" step="any" inputmode="decimal" placeholder="opcional"></label>
   </div>
   <div class="actions"><button class="btn" type="submit">Desa</button></div>
   <div class="msg" id="objMsg" role="status"></div>
@@ -1911,13 +1941,13 @@ async function saveAmp(){
   ampRatio=v; ampDate=d; showAmp(); haptic(); toast('Amplification ratio desada.');
 }
 
-// ---------- OBJECTIUS: goals, money limits, buying rules and stop signals, checked against the real data ----------
-const OBJ_DEF = {goalShares:1500, goalDate:'2027-12', goalAvg:10, weekly:150, monthMax:650, totalMax:15000, reserve:'3 mesos de despeses',
-  drop:8, maxDays:21, amount:150, double:20, noRise:15, sataMin:70, maxPct:20, wealth:null, rev:null,
-  checks:{btcps:false, impago:false}};
-let OBJ = {...OBJ_DEF, checks:{...OBJ_DEF.checks}}, sataQ = null, sataT = 0;
-function loadObjLocal(){ try{ const o=JSON.parse(localStorage.getItem('objectius')||'null'); if(o) OBJ={...OBJ_DEF,...o,checks:{...OBJ_DEF.checks,...(o.checks||{})}}; }catch(e){} }
-function setObjFromRow(o){ if(o && typeof o==='object') OBJ={...OBJ_DEF,...o,checks:{...OBJ_DEF.checks,...(o.checks||{})}}; }
+// ---------- OBJECTIUS: number 1 goal, weekly pace, tips and Strive's health ----------
+const OBJ_DEF = {goalShares:1500, goalDate:'2027-12', goalAvg:10, drop:8, double:20, noRise:15, sataMin:70, rev:null, checks:{impago:false}};
+let OBJ = {...OBJ_DEF, checks:{...OBJ_DEF.checks}}, sataQ = null, satsQ = null, sataT = 0;
+// keeps only what the page uses today (older versions also stored money limits)
+function cleanObj(o){ const r={...OBJ_DEF}; for(const k of Object.keys(OBJ_DEF)) if(k!=='checks' && o[k]!==undefined) r[k]=o[k]; r.checks={impago:!!(o.checks&&o.checks.impago)}; return r; }
+function loadObjLocal(){ try{ const o=JSON.parse(localStorage.getItem('objectius')||'null'); if(o) OBJ=cleanObj(o); }catch(e){} }
+function setObjFromRow(o){ if(o && typeof o==='object') OBJ=cleanObj(o); }
 async function saveObj(quiet){
   if(!quiet) OBJ.rev = today(); try{ localStorage.setItem('objectius', JSON.stringify(OBJ)); }catch(e){}
   if(!user) return true;
@@ -1928,37 +1958,48 @@ async function saveObj(quiet){
 function objVisible(){ return isDesk() ? document.body.classList.contains('pg-obj') : $('vObj').classList.contains('on'); }
 async function refreshSata(){
   if(!fhKey || Date.now()-sataT < 10*60e3) return; sataT=Date.now();
-  try{ const r=await fetch('https://finnhub.io/api/v1/quote?'+new URLSearchParams({symbol:'SATA', token:fhKey}), {cache:'no-store', signal:AbortSignal.timeout(10000)});
-    const q=await r.json(); if(q && q.c>0){ sataQ={c:q.c, t:q.t*1000}; renderObj(); } }catch(e){}
+  const ask=async sym=>{ try{ const r=await fetch('https://finnhub.io/api/v1/quote?'+new URLSearchParams({symbol:sym, token:fhKey}), {cache:'no-store', signal:AbortSignal.timeout(10000)}); const q=await r.json(); return q && q.c>5 && q.c<140 ? {c:q.c, t:q.t*1000} : null; }catch(e){ return null; } };
+  const [a,b]=await Promise.all([ask('SATA'),ask('SATS')]); if(a) sataQ=a; if(b) satsQ=b; if(a||b) renderObj();
 }
-function openObj(){ renderObj(); refreshSata(); }
+let objTab='obj';
+function openObj(){ renderObj(); refreshSata(); loadStrive(); if(!(btcLive && Date.now()-btcLive.t<5*60e3)) refreshBtcLive().then(ok=>{ if(ok) renderObj(); }); }
+document.querySelectorAll('#objSeg button').forEach(b=>b.addEventListener('click',()=>{ haptic(); objTab=b.dataset.o; document.querySelectorAll('#objSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b)); $('oGoals').hidden=objTab!=='obj'; $('oHealth').hidden=objTab!=='salut'; openObj(); requestAnimationFrame(fitAll); }));
 const okMonth = ym => /^\d{4}-(0[1-9]|1[0-2])$/.test(ym||'');
 const monthLbl = ym => { if(!okMonth(ym)) return ''; const [y,m]=ym.split('-'); return new Intl.DateTimeFormat('ca-ES',{month:'short',year:'numeric'}).format(new Date(+y,+m-1,1)); };
-// where you stand with your own buying rules (used by the goals page and by the summary at the top)
-const ST_TXT={buy:'toca comprar',stop:'límit assolit',wait:'encara no toca'}, ST_CLS={buy:'pos',stop:'neg',wait:'warn'};
-function buyState(T){ const O=OBJ, ym=today().slice(0,7), month=buys.filter(b=>b.data.slice(0,7)===ym).reduce((a,b)=>a+ +b.valor,0);
-  const last=[...buys].sort(byDate).pop();
+const nf0 = new Intl.NumberFormat('ca-ES',{maximumFractionDigits:0}), nf1 = new Intl.NumberFormat('ca-ES',{maximumFractionDigits:1});
+const pct0 = v => fmtN.format(v).replace(/,00$/,'');
+const isoDay = t => new Date(t).toISOString().slice(0,10);
+// what it takes to reach the goal on time: shares left x price now / weeks left
+function paceOf(T){ const now=Date.parse(today()), wd=(new Date(now).getUTCDay()+6)%7, mon=now-wd*DAY, gs=+OBJ.goalShares||0;
+  const end=okMonth(OBJ.goalDate) ? Date.UTC(+OBJ.goalDate.slice(0,4), +OBJ.goalDate.slice(5), 0) : null;
+  const wkB=buys.filter(b=>Date.parse(b.data)>=mon), wk=wkB.reduce((a,b)=>a+ +b.valor,0), wkSh=wkB.reduce((a,b)=>a+shares(b),0);
+  const left=Math.max(0,gs-T.sh), weeks=end ? Math.max(1,(end-now)/(7*DAY)) : null, need=weeks && now<=end ? left*T.cur/weeks : null;
+  const needWk=end ? Math.max(0,left+wkSh)*T.cur/Math.max(1,(end-mon)/(7*DAY)) : null; // this week's target, fixed from Monday
+  const first=buys.length ? Date.parse([...buys].sort(byDate)[0].data) : now, span=Math.max(1,Math.min(8,(now-first)/(7*DAY)));
+  const real=buys.filter(b=>Date.parse(b.data)>now-span*7*DAY).reduce((a,b)=>a+ +b.valor,0)/span;
+  return {left,weeks,need,needWk,wk,end,late:end!=null&&now>end,real,span,total:left*T.cur,mon,done:gs>0&&left<=0}; }
+// where you stand this week (used by the goals page and by the summary at the top)
+const ST_TXT={done:'objectiu fet',ok:'setmana feta',buy:'toca comprar',wait:'pots esperar'}, ST_CLS={done:'pos',ok:'pos',buy:'pos',wait:'warn'};
+function buyState(T){ const O=OBJ, P=paceOf(T), last=[...buys].sort(byDate).pop();
   const lastP = last ? +last.preu : null, chg = lastP ? T.cur/lastP-1 : null;
-  const days = last ? Math.max(0,Math.round((Date.parse(today())-Date.parse(last.data))/DAY)) : null;
   const s5 = T.s.length>5 ? T.s[T.s.length-6][1].eur : null, rise5 = s5 ? T.cur/s5-1 : null;
-  const force = last ? new Date(Date.parse(last.data)+O.maxDays*DAY).toISOString().slice(0,10) : null;
-  const target = lastP ? lastP*(1-O.drop/100) : null;
-  let st='wait', advice='', next='';
-  if(O.monthMax && month>=O.monthMax){ st='stop'; advice=`Aquest mes ja has arribat al màxim (${fmtE0.format(O.monthMax)}).`; }
-  else if(O.totalMax && T.inv>=O.totalMax){ st='stop'; advice=`Has arribat al topall total de ${fmtE0.format(O.totalMax)}.`; }
-  else if(rise5!=null && O.noRise && rise5*100>=O.noRise){ st='wait'; advice=`Ha pujat ${fmtP.format(rise5)} en 5 dies: millor esperar.`; }
-  else if(chg!=null && -chg*100>=O.drop){ st='buy'; const dbl = O.double && -chg*100>=O.double; advice=`Ha baixat ${fmtP.format(chg)} des de l'última compra: toca comprar ${fmtE0.format(O.amount*(dbl?2:1))}${dbl?' (el doble)':''}.`; }
-  else if(days!=null && days>=O.maxDays){ st='buy'; advice=`Fa ${days} dies que no compres: toca comprar ${fmtE0.format(O.amount)} igualment.`; }
-  else if(!last){ st='buy'; advice=`Encara no tens compres: pots començar amb ${fmtE0.format(O.amount)}.`; }
-  else { next=`Pròxima compra: a ${fmtE.format(target)} o el ${fds(force)}`; advice = `Tocarà comprar si baixa a ${fmtE.format(target)} o el ${fds(force)}, el que passi primer.`; }
-  if(O.monthMax && st==='buy' && month+O.amount>O.monthMax) advice += ` Et queden ${fmtE0.format(Math.max(0,O.monthMax-month))} aquest mes.`;
-  return {st,advice,next,month,last,lastP,chg,days,force,target,rise5}; }
-function renderStrip(T){ const S=buyState(T), gs=+OBJ.goalShares||0, n0=new Intl.NumberFormat('ca-ES',{maximumFractionDigits:0});
-  $('gsT').textContent = gs ? `${n0.format(Math.floor(T.sh))} de ${n0.format(gs)} accions` : 'Objectius'; $('gsBar').style.width=(gs? Math.min(100,T.sh/gs*100) : 0)+'%';
-  $('gsS').textContent=ST_TXT[S.st]; $('gsS').className='pill '+ST_CLS[S.st]; $('gsN').textContent = S.next || S.advice; }
+  const target = lastP ? lastP*(1-O.drop/100) : null, target2 = lastP ? lastP*(1-O.double/100) : null;
+  const drop = chg!=null && -chg*100>=O.drop, dbl = chg!=null && O.double && -chg*100>=O.double, amt = P.need!=null ? fmtE0.format(P.need*(dbl?2:1)) : '', monday = fds(isoDay(P.mon+7*DAY));
+  let st, advice;
+  if(P.done){ st='done'; advice='Ja tens les accions que volies. Posa un objectiu nou amb el llapis.'; }
+  else if(P.need==null){ st='wait'; advice = P.late ? 'La data de l\'objectiu ja ha passat. Canvia-la amb el llapis.' : 'Posa una data límit amb el llapis per calcular el ritme.'; }
+  else if(P.wk>=P.needWk*.98){ st='ok'; advice = drop ? `Setmana feta. Com que ha baixat un ${nf1.format(-chg*100)} % des de l'última compra, pots avançar la següent: uns ${amt}${dbl?' (el doble)':''}.` : `Setmana feta. Pròxima compra: a partir del ${monday}, uns ${fmtE0.format(P.need)}.`; }
+  else if(rise5!=null && O.noRise && rise5*100>=O.noRise){ st='wait'; advice=`Ha pujat un ${nf1.format(rise5*100)} % en 5 dies. Segons la teva regla, espera uns dies: tens fins diumenge.`; }
+  else { st='buy'; const rest=Math.max(0,P.needWk-P.wk)*(dbl?2:1); advice=`Aquesta setmana et falten uns ${fmtE0.format(rest)}${dbl?' (el doble, perquè ha baixat molt)':''} per anar al ritme.`; }
+  return {st,advice,P,last,lastP,chg,target,target2,rise5}; }
+function renderStrip(T){ const S=buyState(T), gs=+OBJ.goalShares||0, n0=nf0;
+  $('gsT').textContent = gs ? `${n0.format(T.sh)} de ${n0.format(gs)} accions` : 'Objectius'; $('gsBar').style.width=(gs? Math.min(100,T.sh/gs*100) : 0)+'%';
+  $('gsS').textContent=ST_TXT[S.st]; $('gsS').className='pill '+ST_CLS[S.st]; $('gsN').textContent = S.advice; }
 $('goalStrip').addEventListener('click',()=>{ document.querySelector(isDesk() ? '#pageNav button[data-p="obj"]' : '#tabbar button[data-v="vObj"]').click(); });
 function renderObj(){
   if(!objVisible()) return; const T=totals(); if(!T || !T.cur) return; const O=OBJ;
+  $('oTitle').innerHTML = objTab==='salut' ? '<em>Salut</em> de Strive' : '<em>Els meus</em> objectius'; $('objEdit').hidden = false;
+  if(objTab==='salut') return renderHealth(T);
   const setBar=(id,f,over)=>{ const el=$(id); el.style.width=Math.max(0,Math.min(100,f*100))+'%'; el.classList.toggle('over',!!over); };
   $('oRev').textContent = O.rev ? `Revisat el ${fd(O.rev)}` : 'Valors d\'exemple: toca el llapis per posar els teus';
   // main goal
@@ -1970,22 +2011,21 @@ function renderObj(){
   $('oGoalR').textContent = gs>sh ? `falten ${new Intl.NumberFormat('ca-ES',{maximumFractionDigits:0}).format(gs-sh)}` : 'aconseguit';
   $('oAvg').textContent = fmtE.format(T.avg); $('oAvg').className = 'v '+(O.goalAvg && T.avg<=O.goalAvg ? 'pos' : '');
   $('oAvgN').textContent = O.goalAvg ? `objectiu < ${fmtE.format(O.goalAvg)}` : '';
-  if(gs>sh && O.weekly>0){ const weeks=Math.ceil((gs-sh)/(O.weekly/T.cur)), d=new Date(Date.now()+weeks*7*DAY);
-    const ym=d.toISOString().slice(0,7); $('oEta').textContent = monthLbl(ym); $('oEta').className='v '+(okMonth(O.goalDate) && ym>O.goalDate ? 'neg' : 'pos');
-    $('oEtaN').textContent = `${fmtE0.format(O.weekly)}/setmana a ${fmtE.format(T.cur)}`; }
-  else { $('oEta').textContent = gs<=sh ? 'Fet' : '–'; $('oEta').className='v'; $('oEtaN').textContent=''; }
-  // money limits
-  const {st,advice,month,last,lastP,chg,days,force,target,rise5}=buyState(T);
-  $('oMonth').textContent = `${fmtE0.format(month)} / ${fmtE0.format(O.monthMax||0)}`; setBar('oMonthBar', O.monthMax? month/O.monthMax : 0, O.monthMax && month>O.monthMax);
-  $('oTotal').textContent = `${fmtE0.format(T.inv)} / ${fmtE0.format(O.totalMax||0)}`; setBar('oTotalBar', O.totalMax? T.inv/O.totalMax : 0, O.totalMax && T.inv>O.totalMax);
-  $('oReserve').textContent = O.reserve ? `Reserva intocable: ${O.reserve}` : '';
-  // buying rules: where you stand
-  $('oChg').textContent = chg==null ? '–' : fmtP.format(chg); $('oChg').className='v '+(chg==null?'':cls(chg));
-  $('oChgN').textContent = lastP ? `última compra a ${fmtE.format(lastP)}` : 'encara no hi ha compres';
-  $('oDays').textContent = days==null ? '–' : `${days} / ${O.maxDays}`;
-  $('oDaysN').textContent = force ? (days>=O.maxDays ? `tocava comprar el ${fds(force)}` : `compra igualment el ${fds(force)}`) : '';
-  const sEl=$('oState'); sEl.textContent=ST_TXT[st]; sEl.className='pill '+ST_CLS[st];
-  $('oAdvice').textContent = advice;
+  const S=buyState(T), P=S.P;
+  if(P.done){ $('oEta').textContent='Fet'; $('oEta').className='v pos'; $('oEtaN').textContent=''; }
+  else if(P.real>0){ const ym=isoDay(Date.now()+P.total/P.real*7*DAY).slice(0,7); $('oEta').textContent=monthLbl(ym); $('oEta').className='v '+(okMonth(O.goalDate) && ym>O.goalDate ? 'neg' : 'pos'); $('oEtaN').textContent=`${fmtE0.format(P.real)}/setmana, ${P.span>=8?'últimes 8':'fins ara'}`; }
+  else { $('oEta').textContent='–'; $('oEta').className='v'; $('oEtaN').textContent=''; }
+  // weekly pace
+  $('pW').textContent = P.done ? 'Fet' : P.need!=null ? fmtE0.format(P.need) : '–'; $('pWn').textContent = P.done||P.need==null ? '' : `per setmana, amb ASST a ${fmtE.format(T.cur)}`;
+  $('pTxt').textContent = P.done ? 'Ja has arribat a l\'objectiu.' : P.late ? `La data ja ha passat i encara falten ${nf0.format(P.left)} accions. Canvia-la amb el llapis.` : P.need==null ? 'Posa una data límit amb el llapis.' :
+    `Et falten ${nf0.format(P.left)} accions i ${nf0.format(P.weeks)} setmanes: unes ${nf1.format(P.left/P.weeks)} accions cada setmana. En total, uns ${fmtE0.format(P.total)}, i el preu mitjà quedaria a ${fmtE.format((T.inv+P.total)/(T.sh+P.left))}.`;
+  $('pWk').textContent = P.need!=null ? `${fmtE0.format(P.wk)} de ${fmtE0.format(P.needWk)}` : fmtE0.format(P.wk); setBar('pBar', P.need!=null && P.needWk ? P.wk/P.needWk : 0);
+  $('pTab').innerHTML = P.need==null||P.done ? '' : [[.5,'-50 %'],[.75,'-25 %'],[1,'Ara'],[1.5,'+50 %'],[2,'El doble']].map(([k,l])=>`<div class="${k===1?'on':''}"><span>${l}</span><span>${fmtE.format(T.cur*k)}</span><b>${fmtE0.format(P.need*k)}</b></div>`).join('');
+  // tips and rules
+  $('oChg').textContent = S.chg==null ? '–' : fmtP.format(S.chg); $('oChg').className='v '+(S.chg==null?'':cls(S.chg)); $('oChgN').textContent = S.lastP ? `${fds(S.last.data)} a ${fmtE.format(S.lastP)}` : 'encara no hi ha compres';
+  $('oRise').textContent = S.rise5==null ? '–' : fmtP.format(S.rise5); $('oRise').className='v '+(S.rise5==null?'':cls(S.rise5)); $('oRiseN').textContent = S.rise5!=null && S.rise5*100>=O.noRise ? 'ha pujat molt de cop' : 'sessions de borsa';
+  const sEl=$('oState'); sEl.textContent=ST_TXT[S.st]; sEl.className='pill '+ST_CLS[S.st];
+  $('oAdvice').textContent = S.advice;
   const li=(ic,txt,val,c)=>`<li class="${c||''}"><span class="oic" aria-hidden="true">${ic}</span><span class="otx">${txt}</span>${val?`<span class="tk">${val}</span>`:''}</li>`;
   const I={down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l6 6 4-4 8 8"/><path d="M21 11v6h-6"/></svg>',
     cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>',
@@ -1995,30 +2035,83 @@ function renderObj(){
     warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg>',
     box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/></svg>',
     boxok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg>'};
+  const wl=P.weeks||52, mesos=wl/4.345, fi=okMonth(O.goalDate) ? monthLbl(O.goalDate) : 'd\'aquí a un any', acc=e=>`≈ ${nf0.format(e/T.cur)} acc.`;
+  $('oTips').innerHTML =
+    li(I.cal, `<b>Compra cada setmana el mateix import.</b> Provat amb Strategy del 2020 al 2026: en 3 anys, esperar caigudes del 30 % va donar un 4 % menys, i esperar-ne del 50 %, un 30 % menys.`) +
+    li(I.warn, `<b>Posa-hi només diners que no necessitis en 3 anys.</b> A la mateixa prova, en períodes d'1 o 2 anys es perdien diners 4 de cada 10 vegades.`) +
+    li(I.down, `<b>Mira bitcoin, no només el preu d'ASST.</b> A «Salut de Strive» tens el punt crític.`) +
+    li(I.coin, `<b>Estalvia't la comissió.</b> 1 € per compra, cada setmana fins al ${fi}, són ${fmtE0.format(wl)}.`, acc(wl)) +
+    li(I.ok, `<b>Els dilluns, mira la salut de Strive.</b> És quan publica quant bitcoin i quanta caixa té.`);
   $('oRules').innerHTML =
-    li(I.down, `Comprar si baixa un ${fmtN.format(O.drop).replace(/,00$/,'')} % des de l'última compra`, target? fmtE.format(target):'') +
-    li(I.cal, `Si passen ${O.maxDays} dies, comprar igualment`) +
-    li(I.coin, `${fmtE0.format(O.amount)} per compra · el doble si baixa un ${fmtN.format(O.double).replace(/,00$/,'')} %`) +
-    li(I.hand, `No comprar després de pujar un ${fmtN.format(O.noRise).replace(/,00$/,'')} % en 5 dies`, rise5!=null? fmtP.format(rise5):'');
-  // stop / review signals
-  const hadFocus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.k : null;
-  const sataBad = sataQ && O.sataMin && sataQ.c < O.sataMin;
-  const pct = O.wealth>0 ? T.val/O.wealth : null, pctBad = pct!=null && O.maxPct && pct*100>O.maxPct;
-  $('oStops').innerHTML =
-    li(sataQ ? (sataBad?I.warn:I.ok) : I.warn, `SATA per sota de ${fmtN.format(O.sataMin).replace(/,00$/,'')} $ més de 3 mesos`, sataQ ? '$'+sataQ.c.toFixed(2) : (fhKey?'carregant…':'cal la clau de Finnhub'), sataQ ? (sataBad?'warn':'ok') : '') +
-    li(pct==null ? I.box : (pctBad?I.warn:I.ok), `ASST no supera el ${O.maxPct} % del meu patrimoni`, pct==null ? 'afegeix el patrimoni' : Math.round(pct*100)+' %', pct==null?'':(pctBad?'warn':'ok')) +
-    `<li class="chk ${O.checks.btcps?'on':''}" role="checkbox" tabindex="0" aria-checked="${!!O.checks.btcps}" data-k="btcps"><span class="oic" aria-hidden="true">${O.checks.btcps?I.boxok:I.box}</span><span class="otx">El BTC per acció baixa 2 trimestres seguits</span></li>` +
-    `<li class="chk ${O.checks.impago?'on':''}" role="checkbox" tabindex="0" aria-checked="${!!O.checks.impago}" data-k="impago"><span class="oic" aria-hidden="true">${O.checks.impago?I.boxok:I.box}</span><span class="otx">Strive deixa de pagar SATA/SATS o ven bitcoin</span></li>`;
-  if(hadFocus && $('oStops').querySelector(`[data-k="${hadFocus}"]`)) $('oStops').querySelector(`[data-k="${hadFocus}"]`).focus({preventScroll:true});
+    li(I.hand, `<b>Mai amb diners a crèdit ni prestats</b>`) +
+    li(I.down, `Si baixa un ${pct0(O.drop)} % des de l'última compra, puc avançar la següent`, S.target? fmtE.format(S.target):'') +
+    li(I.coin, `Si baixa un ${pct0(O.double)} %, hi puc posar el doble`, S.target2? fmtE.format(S.target2):'') +
+    li(I.hand, `No comprar després de pujar un ${pct0(O.noRise)} % en 5 dies`);
+  $('oSave').innerHTML =
+    li(I.ok, `<b>Primer, un coixí de 3 a 6 mesos de despeses.</b> És el que t'evita demanar crèdit, o vendre en mal moment, si hi ha un imprevist.`) +
+    li(I.cal, `<b>Que surti sol.</b> Programa una transferència el dia que cobres, abans de gastar res.`) +
+    li(I.coin, `<b>Subscripcions que no fas servir.</b> Exemple: 15 € al mes.`, acc(15*mesos)) +
+    li(I.coin, `<b>Llum, gas, mòbil i assegurances.</b> Compara preus un cop l'any. Exemple: 30 € al mes.`, acc(30*mesos)) +
+    li(I.coin, `<b>Un sopar fora menys cada setmana.</b> Exemple: 20 €.`, acc(20*wl)) +
+    li(I.hand, `<b>Espera 48 hores</b> abans de comprar qualsevol caprici de més de 50 €.`) +
+    li(I.ok, `<b>Pagues extres i devolució de la renda.</b> Decideix abans de cobrar-les quina part vols invertir.`);
+  paintSave(T,P,fi);
   requestAnimationFrame(()=>document.querySelectorAll('#vObj .tile .v').forEach(fitText));
 }
+function paintSave(T,P,fi){ const v=parseFloat($('svIn').value), m=(P.weeks||52)/4.345;
+  $('svOut').innerHTML = v>0 ? `són <b>${nf0.format(v*m/T.cur)} accions</b> fins al ${fi}, al preu d'ara. Cobreix el ${nf0.format(P.total>0 ? Math.min(100,v*m/P.total*100) : 100)} % del que falta.` : 'Escriu quant pots estalviar cada mes.'; }
+$('svIn').addEventListener('input',()=>{ const T=totals(); if(T&&T.cur) paintSave(T,paceOf(T), okMonth(OBJ.goalDate)?monthLbl(OBJ.goalDate):'d\'aquí a un any'); });
+// ---------- Strive's health. Figures from its weekly SEC report, in strive.json ----------
+let STRIVE = {"data":"2026-12-18","publicat":"2026-12-21","btc":44350,"caixa":422.2,"strc":48.015,"deute":0,"sata":14030176,"sats":7177904,"accions":132147255,"div_sata":13.5,"div_sats":15,"historic":[["2025-09-30",13946],["2025-12-31",17037],["2026-03-31",18931],["2026-06-30",23465],["2026-09-30",27801],["2026-12-18",33561]],"preus":{"data":"2026-12-22","sata":79.03,"sats":79.49},"font":"https://www.sec.gov/Archives/edgar/data/0001920406/000162828026080533/asst-20261221.htm"}, striveT=0;
+async function loadStrive(){ if(Date.now()-striveT<30*60e3) return; striveT=Date.now();
+  try{ const r=await fetch('strive.json',{cache:'no-cache'}); if(!r.ok) return; const j=await r.json(); if(j && j.btc>0 && j.accions>0 && j.data>=STRIVE.data){ STRIVE=j; renderObj(); } }catch(e){} }
+function health(T){ const S=STRIVE, usd=T.cur*T.curO.fx, btc=btcUsdNow(), pref=(S.sata+S.sats)*100/1e6+(S.deute||0), div=(S.sata*S.div_sata+S.sats*S.div_sats)/1e6;
+  const spent=Math.max(0,(Date.now()-Date.parse(S.data))/(365*DAY))*div, cash=Math.max(0,S.caixa+S.strc-spent); // dividends paid since the report
+  const crit=(pref-cash)*1e6/S.btc, h=S.historic, a=sataQ?sataQ.c:S.preus.sata, b=satsQ?satsQ.c:S.preus.sats, n=h.length;
+  const o={usd,btc,pref,div,cash,crit,months:cash/div*12, sats:S.btc/S.accions*1e8, h, a, b, liveP:!!(sataQ&&satsQ), down2: n>2 && h[n-1][1]<h[n-2][1] && h[n-2][1]<h[n-3][1], down1: n>1 && h[n-1][1]<h[n-2][1]};
+  if(btc){ o.margin=1-crit/btc; o.net=(S.btc*btc/1e6+cash-pref)*1e6/S.accions; o.netSats=Math.max(0,o.net)/btc*1e8; o.mult=(usd*S.accions/1e6+pref-cash)/(S.btc*btc/1e6); }
+  const g=(v,good,bad)=> v==null ? null : v>=good ? 'ok' : v<bad ? 'bad' : 'mid';
+  o.s=[g(o.margin,.33,.15), g(o.months,18,12), o.down2?'bad':o.down1?'mid':'ok', g(Math.min(a,b),90,OBJ.sataMin||70)]; return o; }
+const H_TXT={ok:'bé',mid:'atenció',bad:'alerta'}, H_CLS={ok:'pos',mid:'warn',bad:'neg'};
+function renderHealth(T){ const H=health(T), S=STRIVE, pill=(id,k)=>{ $(id).textContent = k ? H_TXT[k] : '–'; $(id).className='pill '+(k?H_CLS[k]:''); };
+  const known=H.s.filter(Boolean), imp=OBJ.checks.impago, all = imp || known.includes('bad') ? 'bad' : known.includes('mid') ? 'mid' : 'ok', cnt=k=>known.filter(x=>x===k).length, names=['bitcoin','la caixa','el bitcoin per acció','SATA i SATS'], who=k=>H.s.map((x,i)=>x===k?names[i]:null).filter(Boolean).join(', ');
+  const old=Math.floor((Date.now()-Date.parse(S.publicat))/DAY);
+  $('oRev').textContent = `Informe de Strive del ${fd(S.publicat)}`;
+  pill('hsS',all); $('hsT').textContent = all==='ok' ? 'Els quatre indicadors estan bé.' : all==='mid' ? `Cap alerta. Per vigilar: ${who('mid')}.` : `En alerta: ${[who('bad'),imp?'has marcat que Strive ha deixat de pagar o ha venut bitcoin':''].filter(Boolean).join('; ')}.${cnt('mid')?` Per vigilar: ${who('mid')}.`:''}`;
+  $('hsD').innerHTML = `${old>10?`<b class="neg">Dades de fa ${old} dies.</b> `:''}Situació a ${fd(S.data)}. Font: <a href="${S.font}" target="_blank" rel="noopener" style="color:inherit">informe oficial (SEC)</a>. Els nivells «bé», «atenció» i «alerta» són orientatius.`;
+  // 1. bitcoin against the point where nothing is left for the shares
+  pill('h1S',H.s[0]); $('h1V').textContent = H.margin!=null ? (H.margin>0 ? nf1.format(H.margin*100)+' %' : 'Superat') : '–'; $('h1N').textContent = H.margin>0 ? 'és el que hauria de baixar bitcoin per arribar-hi' : 'bitcoin ja és per sota del punt crític';
+  if(H.btc){ const max=Math.max(H.crit*2.2,H.btc*1.08), x=v=>Math.max(0,Math.min(100,v/max*100)); $('h1Z').style.width=x(H.crit)+'%'; $('h1M').style.left=x(H.btc)+'%'; }
+  $('h1A').textContent=`Crític ${fmtU0.format(H.crit)}`; $('h1B').textContent = H.btc ? `Ara ${fmtU0.format(H.btc)}` : 'carregant…';
+  $('h1T').innerHTML = `<b>Què implica:</b> si bitcoin baixa fins a ${fmtU0.format(H.crit)}, tot el que té Strive només arriba per cobrir SATA i SATS, i el valor net de les teves accions seria zero. Cada any aquest punt puja uns ${fmtU0.format(H.div*1e6/S.btc)}, perquè els dividends gasten la caixa.`;
+  // 2. cash
+  pill('h2S',H.s[1]); $('h2V').textContent=nf1.format(H.months); $('h2N').textContent=`mesos, fins al ${monthLbl(isoDay(Date.now()+H.months*30.4*DAY).slice(0,7))}`; $('h2Bar').style.width=Math.min(100,H.months/24*100)+'%'; $('h2Bar').classList.toggle('over',H.s[1]==='bad');
+  $('h2T').innerHTML = `<b>Què implica:</b> Strive té uns ${nf0.format(H.cash)} M$ i paga ${nf0.format(H.div)} M$ de dividends l'any. Quan s'acabin, haurà d'emetre accions (la teva part es fa més petita), vendre bitcoin o deixar de pagar.`;
+  // 3. bitcoin per share
+  pill('h3S',H.s[2]); $('h3V').textContent=nf0.format(H.sats); $('h3N').textContent='sats per acció'; const mx=Math.max(...H.h.map(x=>x[1]));
+  $('h3B').innerHTML=H.h.map((x,i)=>`<div><b>${nf1.format(x[1]/1000)}k</b><i style="height:${Math.round(x[1]/mx*54)}px" class="${i===H.h.length-1?'on':''}"></i><span>${new Intl.DateTimeFormat('ca-ES',{month:'short'}).format(new Date(x[0]+'T12:00:00')).replace('.','')} ${x[0].slice(2,4)}</span></div>`).join('');
+  $('h3T').innerHTML = `<b>Què implica:</b> si puja, cada acció teva representa més bitcoin. Però compta tot el bitcoin, també el que s'ha comprat amb SATA i SATS.${H.netSats!=null?` Descomptant-los, en queden uns <b>${nf0.format(H.netSats)}</b> per acció.`:''}`;
+  // 4. preferred shares
+  pill('h4S',H.s[3]); $('h4A').textContent=fmtU.format(H.a); $('h4B').textContent=fmtU.format(H.b); $('h4An').textContent=`rendeix ${nf1.format(S.div_sata/H.a*100)} %`; $('h4Bn').textContent=`rendeix ${nf1.format(S.div_sats/H.b*100)} %`;
+  $('h4T').innerHTML = `<b>Què implica:</b> haurien de valer uns $100. Com més per sota cotitzen, més dubta el mercat que cobrin, i més car li surt a Strive aconseguir diners per comprar bitcoin.${H.liveP?'':` Preus del ${fds(S.preus.data)}.`}`;
+  // 5. premium
+  $('h5V').textContent = H.mult!=null ? nf1.format(Math.abs(H.mult-1)*100)+' %' : '–'; $('h5N').textContent = H.mult<1 ? 'per sota del bitcoin que té' : 'per sobre del bitcoin que té';
+  $('h5T').innerHTML = H.net!=null ? `<b>Què implica:</b> ${H.net>0?`l'acció val ${fmtU.format(H.usd)}, però el valor net és de ${fmtU.format(H.net)}`:`l'acció val ${fmtU.format(H.usd)}, però ara mateix no hi ha valor net`}. La resta és el que el mercat paga esperant que bitcoin pugi. Si aquesta confiança s'acaba, ASST baixa encara que bitcoin no es mogui.` : '';
+  // signals
+  const li=(k,txt,val)=>`<li class="${k==='bad'?'bad':k==='mid'?'warn':'ok'}"><span class="oic" aria-hidden="true">${k==='ok'?H_OK:H_WARN}</span><span class="otx">${txt}</span><span class="tk">${val}</span></li>`, t=(c,near)=>c?'bad':near?'mid':'ok', im=OBJ.checks.impago;
+  $('oStops').innerHTML = (H.margin!=null?li(t(H.margin<.15,H.margin<.33),'Bitcoin a menys d\'un 15 % del punt crític',nf1.format(H.margin*100)+' %'):'') + li(t(H.months<12,H.months<18),'Menys de 12 mesos de caixa',nf1.format(H.months)) + li(t(H.down2,H.down1),'El bitcoin per acció baixa 2 trimestres seguits',H.down2?'sí':'no') +
+    li(t(H.a<OBJ.sataMin,H.a<90),`SATA per sota de $${pct0(OBJ.sataMin)}`,fmtU.format(H.a)) +
+    `<li class="chk ${im?'on':''}" role="checkbox" tabindex="0" aria-checked="${im}" data-k="impago"><span class="oic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/>${im?'<path d="M8 12l3 3 5-6"/>':''}</svg></span><span class="otx">Strive deixa de pagar SATA o SATS, o ven bitcoin (marca-ho tu)</span></li>`;
+  requestAnimationFrame(()=>document.querySelectorAll('#oHealth .tile .v').forEach(fitText));
+}
+const H_OK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>', H_WARN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg>';
 $('oStops').addEventListener('click',e=>{ const li=e.target.closest('li.chk'); if(!li) return; haptic(); const k=li.dataset.k; OBJ.checks[k]=!OBJ.checks[k]; renderObj(); const n=$('oStops').querySelector(`[data-k="${k}"]`); if(n) n.focus({preventScroll:true}); saveObj(true); });
 $('oStops').addEventListener('keydown',e=>{ if((e.key===' '||e.key==='Enter') && e.target.closest('li.chk')){ e.preventDefault(); e.target.click(); } });
-const OBJ_FIELDS=[['oiShares','goalShares'],['oiDate','goalDate'],['oiAvg','goalAvg'],['oiWeekly','weekly'],['oiMonth','monthMax'],['oiTotal','totalMax'],['oiReserve','reserve'],['oiDrop','drop'],['oiDays','maxDays'],['oiAmount','amount'],['oiDouble','double'],['oiRise','noRise'],['oiSata','sataMin'],['oiPct','maxPct'],['oiWealth','wealth']];
+const OBJ_FIELDS=[['oiShares','goalShares'],['oiDate','goalDate'],['oiAvg','goalAvg'],['oiDrop','drop'],['oiDouble','double'],['oiRise','noRise'],['oiSata','sataMin']];
 $('objEdit').addEventListener('click',()=>{ OBJ_FIELDS.forEach(([i,k])=>{ $(i).value = OBJ[k]==null ? '' : OBJ[k]; }); $('objMsg').textContent=''; openSheet('objSheet'); });
 $('objSheet').addEventListener('submit',async e=>{ e.preventDefault();
   OBJ_FIELDS.forEach(([i,k])=>{ const el=$(i), v=el.value.trim(); OBJ[k] = (el.type==='number') ? (v===''?null:+v) : v; });
-  ['goalShares','monthMax','totalMax','drop','maxDays','amount','double','noRise','sataMin','maxPct','weekly'].forEach(k=>{ if(OBJ[k]==null) OBJ[k]=OBJ_DEF[k]; });
+  ['goalShares','drop','double','noRise','sataMin'].forEach(k=>{ if(OBJ[k]==null) OBJ[k]=OBJ_DEF[k]; });
   const ok=await saveObj(); closeSheets(); renderObj(); renderStrip(totals()); if(ok) toast('Objectius desats.'); });
 function paintTitle(){ const b=btcVisible(); $('pgTitle').innerHTML = b ? 'BTC <em>vs</em> ASST' : '<em>Cartera</em> ASST'; $('pgTk').textContent = b ? 'Rendiment comparat' : 'Nasdaq: ASST'; }
 // desktop page switch
@@ -2103,6 +2196,8 @@ function openBuy(b){
   $('bSave').textContent = b ? 'Desa els canvis' : 'Desa la compra'; $('bDelRow').hidden = !b; $('bDel').textContent='Esborra aquesta compra'; delete $('bDel').dataset.confirm;
   perfBuy(b); if(b && !(btcLive && Date.now()-btcLive.t<5*60e3)) refreshBtcLive().then(ok=>{ if(ok && editing===b.id && !$('buySheet').hidden) perfBuy(b); });
   $('bDate').max=today();
+  const w=$('bWarn'), r5=b?null:buyState(totals()).rise5, hot=r5!=null && OBJ.noRise && r5*100>=OBJ.noRise; w.hidden=!hot;
+  if(hot) w.textContent=`ASST ha pujat un ${nf1.format(r5*100)} % en 5 dies, i la teva regla diu que no compris després de pujar un ${pct0(OBJ.noRise)} %. Pots desar la compra igualment.`;
   openSheet('buySheet'); if(!b && isDesk()) setTimeout(()=>$('bSh').focus(),350);
 }
 $('addBtn').addEventListener('click',()=>openBuy(null));
