@@ -712,7 +712,7 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
 /* ---- objectius: ritme, consells i salut de Strive ---- */
 .ogrid[hidden]{display:none!important} .objseg{display:flex;margin:0 0 12px} .objseg button{flex:1 1 0;white-space:nowrap}
 .pace{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 9px} .pace b{font-family:var(--display);font-weight:700;font-size:28px;letter-spacing:-.02em;line-height:1.15} .pace span{font-size:12.5px;color:var(--ink2)}
-.pace2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .pace2 .pace{display:grid;gap:1px;align-content:start} .pace2 .pace:first-child b{color:var(--accent)}
+.pace2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} .pace2 .pace{display:grid;gap:1px;align-content:start} .pace2 .pace:first-child b{color:var(--accent)} .pace2 .pace{min-width:0} .geur{margin:4px 0 2px} .geur .pace b{white-space:nowrap;overflow:hidden}
 .ptop{margin-top:6px} .ptab{display:grid} .ptab div{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:7px 8px;border-top:.8px solid var(--line);font-size:12.5px;align-items:baseline} .ptab div:first-child{border-top:0} .ptab span{color:var(--ink2)} .ptab span+span{font-family:var(--mono);font-size:12px;text-align:right} .ptab b{font-family:var(--display);font-weight:600;text-align:right} .ptab .hd span,.ptab .hd span+span{font-family:var(--sans);font-size:11px;color:var(--muted);padding:0} .ptab .hd{padding-top:3px;padding-bottom:3px} .ptab .hd span+span{text-align:right} .ptab .hd+div{border-top:0} .lbl[hidden]{display:none}
 .ptab .on{background:var(--panel2);border-radius:8px;border-color:transparent} .ptab .on span{color:var(--ink)} .ptab .on b{color:var(--accent)}
 .olist .otx b{font-weight:600;color:var(--ink)} .olist .otx{color:var(--ink2)} .olist .tk{white-space:nowrap} .olist li.bad .oic,.olist li.bad .tk{color:var(--bad)}
@@ -964,6 +964,7 @@ input.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(
       <div class="card ocard">
         <span class="caps">Objectiu núm. 1</span>
         <div class="orow"><b class="otitle" id="oGoalT">–</b><span class="tk" id="oGoalD">–</span></div>
+        <div class="pace2 geur" id="oGoalE"><div class="pace"><b id="oGoalV">–</b><span id="oGoalVn">–</span></div><div class="pace"><b id="oGoalF">–</b><span id="oGoalFn">–</span></div></div>
         <div class="pbar"><i id="oGoalBar"></i></div>
         <div class="orow"><span class="tk" id="oGoalP">–</span><span class="tk" id="oGoalR">–</span></div>
         <div class="tiles o2">
@@ -1148,7 +1149,7 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const haptic = (ms=8) => { try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} };
 // animated numbers: counts from the previous value to the new one
 // numbers are never cut: if a figure doesn't fit its box, its font shrinks until it does
-const FIT_SEL='.tile .v, .sumstrip .v, .coin .v, .pr-v, #hVal, .bp-main b, .bperf .bp-grid b';
+const FIT_SEL='.tile .v, .sumstrip .v, .coin .v, .pr-v, #hVal, .bp-main b, .bperf .bp-grid b, .geur b';
 function fitText(el){ if(!el || !el.isConnected) return; el.style.fontSize=''; const w=el.clientWidth; if(!w) return;
   if(el.scrollWidth<=w+.5) return; let sz=parseFloat(getComputedStyle(el).fontSize);
   // first jump straight to the estimated size, then fine-tune
@@ -2032,6 +2033,10 @@ function renderObj(){
   const sh=T.sh, gs=+O.goalShares||0, gp = gs? sh/gs : 0;
   $('oGoalT').textContent = `Arribar a ${new Intl.NumberFormat('ca-ES').format(gs)} accions`;
   $('oGoalD').textContent = O.goalDate ? monthLbl(O.goalDate) : '';
+  // the goal in euros, at the latest price each time the page is drawn
+  const pDay = T.s[T.s.length-1][0], atP = pDay===today() ? 'al preu d\'avui' : `al preu del ${fds(pDay)}`;
+  $('oGoalE').hidden = !gs; $('oGoalV').textContent = fmtE0.format(gs*T.cur); $('oGoalVn').textContent = `${nf0.format(gs)} accions a ${fmtE.format(T.cur)} (${fmtU.format(T.curO.usd)})`;
+  $('oGoalF').textContent = gs>sh ? fmtE0.format((gs-sh)*T.cur) : 'Fet'; $('oGoalFn').textContent = gs>sh ? `et falten, ${atP}` : 'ja tens les accions que volies';
   setBar('oGoalBar', gp);
   $('oGoalP').textContent = `${new Intl.NumberFormat('ca-ES',{maximumFractionDigits:0}).format(sh)} / ${new Intl.NumberFormat('ca-ES').format(gs)} · ${Math.round(gp*100)} %`;
   $('oGoalR').textContent = gs>sh ? `falten ${new Intl.NumberFormat('ca-ES',{maximumFractionDigits:0}).format(gs-sh)}` : 'aconseguit';
@@ -2085,7 +2090,7 @@ function renderObj(){
     li(I.hand, `<b>Espera 48 hores</b> abans de comprar qualsevol caprici de més de 50 €.`) +
     li(I.ok, `<b>Pagues extres i devolució de la renda.</b> Decideix abans de cobrar-les quina part vols invertir.`);
   paintSave(T,P,fi);
-  requestAnimationFrame(()=>document.querySelectorAll('#vObj .tile .v').forEach(fitText));
+  requestAnimationFrame(()=>document.querySelectorAll('#vObj .tile .v,.geur b').forEach(fitText));
 }
 function paintSave(T,P,fi){ const v=parseFloat($('svIn').value), m=(P.weeks||52)/4.345;
   $('svOut').innerHTML = v>0 ? `són <b>${nf0.format(v*m/T.cur)} accions</b> fins al ${fi}, al preu d'ara. Cobreix el ${nf0.format(P.total>0 ? Math.min(100,v*m/P.total*100) : 100)} % del que falta.` : 'Escriu quant pots estalviar cada mes.'; }
