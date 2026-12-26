@@ -2006,16 +2006,17 @@ function paceOf(T){ const now=Date.parse(today()), wd=(new Date(now).getUTCDay()
   return {left,weeks,need,needWk,wkSh,now,shWk:end ? Math.max(0,left+wkSh)/Math.max(1,(end-mon)/(7*DAY)) : null,wk,end,late:end!=null&&now>end,real,span,total:left*T.cur,mon,done:gs>0&&left<=0}; }
 // where you stand this week (used by the goals page and by the summary at the top)
 const ST_TXT={done:'objectiu fet',ok:'setmana feta',buy:'toca comprar',wait:'pots esperar'}, ST_CLS={done:'pos',ok:'pos',buy:'pos',wait:'warn'};
+const CAR20=.25; // also expensive when it is this far above its 20-day average
 function buyState(T){ const O=OBJ, P=paceOf(T), last=[...buys].sort(byDate).pop();
   const lastP = last ? +last.preu : null, chg = lastP ? T.cur/lastP-1 : null;
-  const s5 = T.s.length>5 ? T.s[T.s.length-6][1].eur : null, rise5 = s5 ? T.cur/s5-1 : null;
+  const s5 = T.s.length>5 ? T.s[T.s.length-6][1].eur : null, rise5 = s5 ? T.cur/s5-1 : null, l20 = T.s.slice(-20), over20 = l20.length===20 ? T.curO.usd*20/l20.reduce((a,r)=>a+r[1].usd,0)-1 : null;
   const target = lastP ? lastP*(1-O.drop/100) : null, target2 = lastP ? lastP*(1-O.double/100) : null;
   const drop = chg!=null && -chg*100>=O.drop, dbl = chg!=null && O.double && -chg*100>=O.double, amt = P.need!=null ? fmtE0.format(P.need*(dbl?2:1)) : '', monday = fds(isoDay(P.mon+7*DAY));
   let st, advice;
   if(P.done){ st='done'; advice='Ja tens les accions que volies. Posa un objectiu nou amb el llapis.'; }
   else if(P.need==null){ st='wait'; advice = P.late ? 'La data de l\'objectiu ja ha passat. Canvia-la amb el llapis.' : 'Posa una data límit amb el llapis per calcular el ritme.'; }
   else if(P.wkSh>=P.shWk*.98){ st='ok'; advice = drop ? `Setmana feta. Com que ha baixat un ${nf1.format(-chg*100)} % des de l'última compra, pots avançar la següent: uns ${amt}${dbl?' (el doble)':''}.` : `Setmana feta. Pròxima compra: a partir del ${monday}, unes ${nf1.format(P.left/P.weeks)} accions (${fmtE0.format(P.need)}).`; }
-  else if(rise5!=null && O.noRise && rise5*100>=O.noRise){ st='wait'; advice=`Ha pujat un ${nf1.format(rise5*100)} % en 5 dies. Segons la teva regla, espera uns dies: tens fins diumenge.`; }
+  else if((rise5!=null && O.noRise && rise5*100>=O.noRise) || over20>=CAR20){ st='wait'; advice=`${rise5*100>=O.noRise ? `Ha pujat un ${nf1.format(rise5*100)} % en 5 sessions` : `És un ${nf1.format(over20*100)} % per sobre de la mitjana de 20 dies`}: ara està cara. Espera uns dies.`; }
   else { st='buy'; const rest=Math.max(0,P.shWk-P.wkSh)*(dbl?2:1); advice=`Aquesta setmana et falten unes ${nf1.format(rest)} accions (${fmtE0.format(rest*T.cur)})${dbl?', el doble perquè ha baixat molt,':''} per anar al ritme.`; }
   return {st,advice,P,last,lastP,chg,target,target2,rise5}; }
 function renderStrip(T){ const S=buyState(T), gs=+OBJ.goalShares||0, n0=nf0;
@@ -2080,7 +2081,7 @@ function renderObj(){
     li(I.hand, `<b>Mai amb diners a crèdit ni prestats</b>`) +
     li(I.down, `Si baixa un ${pct0(O.drop)} % des de l'última compra, puc avançar la següent`, S.target? fmtE.format(S.target):'') +
     li(I.coin, `Si baixa un ${pct0(O.double)} %, hi puc posar el doble`, S.target2? fmtE.format(S.target2):'') +
-    li(I.hand, `No comprar després de pujar un ${pct0(O.noRise)} % en 5 dies`);
+    li(I.hand, `No comprar quan està cara: si ha pujat un ${pct0(O.noRise)} % en 5 sessions, o si és un ${pct0(CAR20*100)} % per sobre de la mitjana de 20 dies`);
   $('oSave').innerHTML =
     li(I.ok, `<b>Primer, un coixí de 3 a 6 mesos de despeses.</b> És el que t'evita demanar crèdit, o vendre en mal moment, si hi ha un imprevist.`) +
     li(I.cal, `<b>Que surti sol.</b> Programa una transferència el dia que cobres, abans de gastar res.`) +
