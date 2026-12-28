@@ -1789,6 +1789,12 @@ function drawChart(T, asc, maxV){
 // finger: drag sideways = move back/forward in time; hold still ~½ s = price line and purchase cards (as before); a quick tap still shows what is under it
 // mouse: hover = price line; click and drag = move in time
 const LONGPRESS=450;
+// one finger, one direction: sideways moves the chart and the page stays still until the finger is lifted; up/down moves only the page
+function touchDir(e,dx,dy){ const x=Math.abs(dx), y=Math.abs(dy), side=y<x*1.2;
+  if(!e.cancelable) return 'scroll'; // the page is already moving
+  if(side && x>8) return 'pan'; if(!side && y>8) return 'scroll';
+  if(side) e.preventDefault(); // looks sideways: hold the page until it is clear
+  return null; }
 const touchGate={id:'touchGate', beforeEvent(c,args){ const t=args.event.type; if((t==='touchstart'||t==='touchmove') && !scrubOn) return false; if(gest && gest.mode==='pan') return false; }};
 function panBy(px){ if(!chart || !lastDraw) return; const xs=chart.scales.x, ca=chart.chartArea; const per=(xs.max-xs.min)/Math.max(1,ca.right-ca.left);
   panShift += px*per; panShift=Math.max(0,Math.min(panShift,panMax));
@@ -1800,10 +1806,8 @@ function hideTip(){ if(!chart) return; chart.setActiveElements([]); chart.toolti
       // show the line right where the finger is resting
       $('chart').dispatchEvent(new MouseEvent('mousemove',{clientX:gest.lx,clientY:gest.y0,bubbles:true})); } }, LONGPRESS)}; },{passive:true});
   cb.addEventListener('touchmove',e=>{ if(!gest) return; const t=e.touches[0], dx=t.clientX-gest.x0, dy=t.clientY-gest.y0;
-    if(!gest.mode){ if(Math.abs(dx)>8 && Math.abs(dx)>Math.abs(dy)){ gest.mode='pan'; clearTimeout(gest.timer); hideTip(); }
-      else if(Math.abs(dy)>8){ clearTimeout(gest.timer); gest.mode='scroll'; } }
-    if(gest.mode==='pan'){ e.preventDefault(); panBy(t.clientX-gest.lx); }
-    else if(gest.mode==='scrub'){ e.preventDefault(); }
+    if(!gest.mode){ const m=touchDir(e,dx,dy); if(m){ clearTimeout(gest.timer); gest.mode=m; if(m==='pan') hideTip(); } }
+    if(gest.mode==='pan'||gest.mode==='scrub'){ if(e.cancelable) e.preventDefault(); if(gest.mode==='pan') panBy(t.clientX-gest.lx); }
     gest.lx=t.clientX; },{passive:false});
   const endT=()=>{ if(gest) clearTimeout(gest.timer); gest=null; scrubOn=false; };
   cb.addEventListener('touchend',endT); cb.addEventListener('touchcancel',endT);
@@ -1949,10 +1953,8 @@ function btcHideTip(){ if(!btcChart) return; btcChart.setActiveElements([]); btc
     btcGest={x0:t.clientX,y0:t.clientY,lx:t.clientX,mode:null,timer:setTimeout(()=>{ if(btcGest && !btcGest.mode){ btcGest.mode='scrub'; btcScrub=true; haptic(12);
       $('btcChart').dispatchEvent(new MouseEvent('mousemove',{clientX:btcGest.lx,clientY:btcGest.y0,bubbles:true})); } }, LONGPRESS)}; },{passive:true});
   cb.addEventListener('touchmove',e=>{ if(!btcGest) return; const t=e.touches[0], dx=t.clientX-btcGest.x0, dy=t.clientY-btcGest.y0;
-    if(!btcGest.mode){ if(Math.abs(dx)>8 && Math.abs(dx)>Math.abs(dy)){ btcGest.mode='pan'; clearTimeout(btcGest.timer); btcHideTip(); }
-      else if(Math.abs(dy)>8){ clearTimeout(btcGest.timer); btcGest.mode='scroll'; } }
-    if(btcGest.mode==='pan'){ e.preventDefault(); btcPanBy(t.clientX-btcGest.lx); }
-    else if(btcGest.mode==='scrub'){ e.preventDefault(); }
+    if(!btcGest.mode){ const m=touchDir(e,dx,dy); if(m){ clearTimeout(btcGest.timer); btcGest.mode=m; if(m==='pan') btcHideTip(); } }
+    if(btcGest.mode==='pan'||btcGest.mode==='scrub'){ if(e.cancelable) e.preventDefault(); if(btcGest.mode==='pan') btcPanBy(t.clientX-btcGest.lx); }
     btcGest.lx=t.clientX; },{passive:false});
   const endT=()=>{ if(btcGest) clearTimeout(btcGest.timer); btcGest=null; btcScrub=false; };
   cb.addEventListener('touchend',endT); cb.addEventListener('touchcancel',endT);
